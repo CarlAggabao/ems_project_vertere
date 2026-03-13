@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMS — Register</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="page-center">
+    <div class="container anim-fade-up">
+
+        <div class="mb-lg">
+            <p class="logo"><span>EMS</span> — Employee Management</p>
+            <h1>Create account</h1>
+            <p class="subtitle">Fill in your details to get started</p>
+        </div>
+
+        <div class="card">
+            <div class="alert" id="alert"></div>
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                        type="text"
+                        id="username"
+                        placeholder="Choose a username"
+                        autocomplete="username"
+                        oninput="clearInvalid(this)"
+                />
+                <p class="field-hint" id="usernameHint">Username is required.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-wrapper">
+                    <input
+                            type="password"
+                            id="password"
+                            placeholder="Create a password"
+                            autocomplete="new-password"
+                            oninput="checkStrength(this.value); clearInvalid(this)"
+                    />
+                    <button class="input-addon" type="button" id="toggleBtn1"
+                            onclick="togglePassword('password', 'toggleBtn1')">
+                        show
+                    </button>
+                </div>
+                <div class="strength-bar">
+                    <div class="strength-fill" id="strengthFill"></div>
+                </div>
+                <p class="strength-label" id="strengthLabel"></p>
+                <p class="field-hint" id="passwordHint">Password is required.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <div class="input-wrapper">
+                    <input
+                            type="password"
+                            id="confirmPassword"
+                            placeholder="Repeat your password"
+                            autocomplete="new-password"
+                            oninput="clearInvalid(this)"
+                    />
+                    <button class="input-addon" type="button" id="toggleBtn2"
+                            onclick="togglePassword('confirmPassword', 'toggleBtn2')">
+                        show
+                    </button>
+                </div>
+                <p class="field-hint" id="confirmHint">Passwords do not match.</p>
+            </div>
+
+            <button class="btn btn-primary btn-full mt-sm" id="registerBtn" onclick="handleRegister()">
+                Create account
+            </button>
+
+            <div class="divider"><span>or</span></div>
+
+            <p class="text-center text-sm text-muted">
+                Already have an account? <a href="index.html">Sign in</a>
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+</body>
+</html>

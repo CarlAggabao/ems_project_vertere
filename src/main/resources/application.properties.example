@@ -1,0 +1,18 @@
+spring.application.name=onlineEms
+
+spring.datasource.url=jdbc:mysql://localhost:3306/YOUR_DATABASE_NAME
+spring.datasource.username=YOUR_DATABASE_USERNAME
+spring.datasource.password=YOUR_DATABASE_PASSWORD
+
+spring.jpa.show-sql=true
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+# Generate a secure Base64 encoded secret key
+# Example command to generate one:
+# Linux/Mac: openssl rand -base64 32
+# Or use an online Base64 generator
+jwt.secret=YOUR_BASE64_ENCODED_SECRET_KEY
+jwt.expiration=86400000

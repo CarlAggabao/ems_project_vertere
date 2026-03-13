@@ -1,0 +1,283 @@
+/* ============================================================
+   EMS — Auth JavaScript
+   auth.js
+   Handles: Login & Register using Fetch API
+   ============================================================ */
+
+const BASE_URL = 'http://localhost:8081';
+
+/* ============================================================
+   Utility Functions
+   ============================================================ */
+
+/**
+ * Show an alert message on the page
+ * @param {string} message
+ * @param {'error'|'success'|'warning'} type
+ */
+function showAlert(message, type) {
+    const alert = document.getElementById('alert');
+    if (!alert) return;
+    alert.textContent = message;
+    alert.className = `alert alert-${type}`;
+}
+
+/** Hide the alert */
+function hideAlert() {
+    const alert = document.getElementById('alert');
+    if (!alert) return;
+    alert.className = 'alert';
+}
+
+/**
+ * Set loading state on a button
+ * @param {string} btnId
+ * @param {boolean} isLoading
+ * @param {string} defaultText
+ */
+function setLoading(btnId, isLoading, defaultText) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.disabled = isLoading;
+    btn.innerHTML = isLoading
+        ? `<span class="spinner"></span>${defaultText}`
+        : defaultText;
+}
+
+/**
+ * Toggle password visibility
+ * @param {string} inputId
+ * @param {string} btnId
+ */
+function togglePassword(inputId, btnId) {
+    const input = document.getElementById(inputId);
+    const btn = document.getElementById(btnId);
+    if (!input || !btn) return;
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    btn.textContent = isHidden ? 'hide' : 'show';
+}
+
+/**
+ * Clear invalid state from an input
+ * @param {HTMLElement} input
+ */
+function clearInvalid(input) {
+    input.classList.remove('invalid');
+}
+
+/**
+ * Mark a field as invalid and show its hint
+ * @param {string} inputId
+ * @param {string} hintId
+ */
+function setInvalid(inputId, hintId) {
+    const input = document.getElementById(inputId);
+    const hint = document.getElementById(hintId);
+    if (input) input.classList.add('invalid');
+    if (hint) hint.classList.add('visible');
+}
+
+/**
+ * Clear invalid state and hide hint
+ * @param {string} inputId
+ * @param {string} hintId
+ */
+function clearFieldError(inputId, hintId) {
+    const input = document.getElementById(inputId);
+    const hint = document.getElementById(hintId);
+    if (input) input.classList.remove('invalid');
+    if (hint) hint.classList.remove('visible');
+}
+
+/* ============================================================
+   Token Helpers
+   ============================================================ */
+
+/** Save token and username to localStorage */
+function saveSession(token, username) {
+    localStorage.setItem('token', token);
+    localStorage.setItem('username', username);
+}
+
+/** Clear session from localStorage (logout) */
+function clearSession() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('username');
+}
+
+/** Get stored token */
+function getToken() {
+    return localStorage.getItem('token');
+}
+
+/** Redirect to login if no token found */
+function requireAuth() {
+    if (!getToken()) {
+        window.location.href = 'index.html';
+    }
+}
+
+/* ============================================================
+   Password Strength Checker
+   ============================================================ */
+
+/**
+ * Update password strength indicator
+ * @param {string} password
+ */
+function checkStrength(password) {
+    const fill = document.getElementById('strengthFill');
+    const label = document.getElementById('strengthLabel');
+    if (!fill || !label) return;
+
+    if (!password) {
+        fill.style.width = '0%';
+        label.textContent = '';
+        return;
+    }
+
+    let score = 0;
+    if (password.length >= 8)          score++;
+    if (/[A-Z]/.test(password))        score++;
+    if (/[0-9]/.test(password))        score++;
+    if (/[^A-Za-z0-9]/.test(password)) score++;
+
+    const levels = [
+        { width: '25%',  color: '#e74c3c', text: 'Weak' },
+        { width: '50%',  color: '#e67e22', text: 'Fair' },
+        { width: '75%',  color: '#f1c40f', text: 'Good' },
+        { width: '100%', color: '#27ae60', text: 'Strong' },
+    ];
+
+    const level = levels[score - 1] || levels[0];
+    fill.style.width      = level.width;
+    fill.style.background = level.color;
+    label.textContent     = level.text;
+    label.style.color     = level.color;
+}
+
+/* ============================================================
+   Login
+   ============================================================ */
+async function handleLogin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+
+    hideAlert();
+
+    // Validation
+    if (!username || !password) {
+        showAlert('Please fill in all fields.', 'error');
+        return;
+    }
+
+    setLoading('loginBtn', true, 'Signing in...');
+
+    try {
+        const response = await fetch(`${BASE_URL}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            saveSession(data.token, username);
+            showAlert('Login successful! Redirecting...', 'success');
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 1000);
+        } else {
+            showAlert('Invalid username or password.', 'error');
+        }
+    } catch (error) {
+        showAlert('Unable to connect to server. Please try again.', 'error');
+        console.error('Login error:', error);
+    } finally {
+        setLoading('loginBtn', false, 'Sign in');
+    }
+}
+
+/* ============================================================
+   Register
+   ============================================================ */
+async function handleRegister() {
+    const username        = document.getElementById('username').value.trim();
+    const password        = document.getElementById('password').value.trim();
+    const confirmPassword = document.getElementById('confirmPassword').value.trim();
+
+    hideAlert();
+    let hasError = false;
+
+    // Validate username
+    if (!username) {
+        setInvalid('username', 'usernameHint');
+        hasError = true;
+    } else {
+        clearFieldError('username', 'usernameHint');
+    }
+
+    // Validate password
+    if (!password) {
+        setInvalid('password', 'passwordHint');
+        hasError = true;
+    } else {
+        clearFieldError('password', 'passwordHint');
+    }
+
+    // Validate confirm password
+    if (!confirmPassword || password !== confirmPassword) {
+        setInvalid('confirmPassword', 'confirmHint');
+        hasError = true;
+    } else {
+        clearFieldError('confirmPassword', 'confirmHint');
+    }
+
+    if (hasError) return;
+
+    setLoading('registerBtn', true, 'Creating account...');
+
+    try {
+        const response = await fetch(`${BASE_URL}/api/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            showAlert('Account created successfully! Redirecting to login...', 'success');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1500);
+        } else {
+            showAlert(data.message || 'Username already exists.', 'error');
+        }
+    } catch (error) {
+        showAlert('Unable to connect to server. Please try again.', 'error');
+        console.error('Register error:', error);
+    } finally {
+        setLoading('registerBtn', false, 'Create account');
+    }
+}
+
+/* ============================================================
+   Logout
+   ============================================================ */
+function handleLogout() {
+    clearSession();
+    window.location.href = 'index.html';
+}
+
+/* ============================================================
+   Enter Key Support
+   ============================================================ */
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+
+    if (document.getElementById('loginBtn'))    handleLogin();
+    if (document.getElementById('registerBtn')) handleRegister();
+});
