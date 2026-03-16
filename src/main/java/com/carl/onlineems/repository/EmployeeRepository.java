@@ -39,4 +39,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     // Ordered by age — kept as List since it's a report (full data needed)
     @Query("SELECT e FROM Employee e WHERE e.status = :status ORDER BY e.dateOfBirth ASC")
     List<Employee> findAllByStatusOrderByAge(@Param("status") EmployeeStatus status);
+
+    // Count active employees in a department
+    boolean existsByDepartmentIdAndStatus(Long departmentId, EmployeeStatus status);
 }
