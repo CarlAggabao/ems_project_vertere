@@ -41,15 +41,15 @@ public class DepartmentService {
                 .collect(Collectors.toList());
     }
 
-    public DepartmentResponseDTO createDepartment(DepartmentRequestDTO departmentRequestDTO){
-        if(departmentRepository.findByName(departmentRequestDTO.getName()).isPresent()){
+    public DepartmentResponseDTO createDepartment(DepartmentRequestDTO request){
+        if(departmentRepository.findByName(request.getName()).isPresent()){
             throw new RuntimeException(
-                    "Department : " + departmentRequestDTO.getName() + " already exists."
+                    "Department : " + request.getName() + " already exists."
             );
         }
 
         Department department = new Department();
-        department.setName(departmentRequestDTO.getName());
+        department.setName(request.getName());
         Department savedDepartment = departmentRepository.save(department);
 
 //        return new DepartmentResponseDTO(
@@ -60,22 +60,22 @@ public class DepartmentService {
         return mapToDepartmentResponseDTO(savedDepartment);
     }
 
-    public DepartmentResponseDTO updateDepartment(Long id, DepartmentRequestDTO dto) {
+    public DepartmentResponseDTO updateDepartment(Long id, DepartmentRequestDTO request) {
         // Find existing or throw
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException(
                         "Department not found with id: " + id));
 
         // Check name conflict only against OTHER departments
-        departmentRepository.findByName(dto.getName())
+        departmentRepository.findByName(request.getName())
                 .ifPresent(existing -> {
                     if (!existing.getId().equals(id)) {
                         throw new RuntimeException(
-                                "Department: " + dto.getName() + " already exists.");
+                                "Department: " + request.getName() + " already exists.");
                     }
                 });
 
-        department.setName(dto.getName());
+        department.setName(request.getName());
 
         Department updatedDepartment = departmentRepository.save(department);
 

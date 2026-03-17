@@ -4,6 +4,7 @@ import com.carl.onlineems.dto.request.DepartmentRequestDTO;
 import com.carl.onlineems.dto.response.DepartmentResponseDTO;
 import com.carl.onlineems.enums.DepartmentStatus;
 import com.carl.onlineems.service.DepartmentService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,12 +27,12 @@ public class DepartmentController {
     }
 
     @PostMapping
-    public DepartmentResponseDTO createDepartment(@RequestBody DepartmentRequestDTO departmentRequestDTO){
+    public DepartmentResponseDTO createDepartment(@Valid @RequestBody DepartmentRequestDTO departmentRequestDTO){
         return departmentService.createDepartment(departmentRequestDTO);
     }
 
     @PutMapping("/{id}")
-    public DepartmentResponseDTO updateDepartment(@PathVariable Long id, @RequestBody DepartmentRequestDTO departmentRequestDTO){
+    public DepartmentResponseDTO updateDepartment(@PathVariable Long id, @Valid @RequestBody DepartmentRequestDTO departmentRequestDTO){
         return departmentService.updateDepartment(id, departmentRequestDTO);
     }
 

@@ -14,20 +14,26 @@ import java.util.List;
 
 @Repository
 public interface EmployeeRepository extends JpaRepository<Employee, Long> {
+
     // Fetch employees by status (ACTIVE/INACTIVE)
     Page<Employee> findByStatus(EmployeeStatus status, Pageable pageable);
 
     // Fetch employees by department and status (for reports)
     Page<Employee> findByDepartmentIdAndStatus(Long departmentId, EmployeeStatus status, Pageable pageable);
 
-    // Combined search: name, department, status (all optional)
+    // Combined search: keyword, department, status (all optional)
     @Query("SELECT e FROM Employee e WHERE " +
             "(:status IS NULL OR e.status = :status) AND " +
             "(:deptId IS NULL OR e.department.id = :deptId) AND " +
-            "(:name IS NULL OR LOWER(e.firstName) LIKE LOWER(CONCAT('%', :name, '%')) " +
-            "OR LOWER(e.lastName) LIKE LOWER(CONCAT('%', :name, '%')))")
+            "(:keyword IS NULL OR (" +
+            "LOWER(e.firstName) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "OR LOWER(e.lastName) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "OR LOWER(e.middleName) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "OR LOWER(e.employeeCode) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "OR LOWER(e.department.name) LIKE LOWER(CONCAT('%', :keyword, '%'))" +
+            "))")
     Page<Employee> searchEmployees(
-            @Param("name") String name,
+            @Param("keyword") String keyword,
             @Param("deptId") Long deptId,
             @Param("status") EmployeeStatus status,
             Pageable pageable);
@@ -42,4 +48,11 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     // Count active employees in a department
     boolean existsByDepartmentIdAndStatus(Long departmentId, EmployeeStatus status);
+
+    // Find the latest employee code for a given year
+    // This lets us determine what the next number should be
+    @Query("SELECT e.employeeCode FROM Employee e WHERE e.employeeCode LIKE :yearPrefix% " +
+            "ORDER BY e.employeeCode DESC")
+    List<String> findLatestEmployeeCodeByYear(@Param("yearPrefix") String yearPrefix,
+                                              Pageable pageable);
 }

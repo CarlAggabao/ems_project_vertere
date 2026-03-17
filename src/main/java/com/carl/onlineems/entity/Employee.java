@@ -18,7 +18,10 @@ public class Employee extends Person {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id; // Would like to add custom id like (yyyy + 000001(id itself))
+    private Long id;
+
+    @Column(name = "employee_code", unique = true, updatable = false)
+    private String employeeCode;
 
 //    @Column(name = "first_name",nullable = false)
 //    private String firstName;
@@ -46,6 +49,8 @@ public class Employee extends Person {
 
     @Override
     public String getDisplayName() {
-        return getFirstName() + " " + getLastName();
+        return getMiddleName() != null
+                ? getFirstName() + " " + getMiddleName() + " " + getLastName()
+                : getFirstName() + " " + getLastName();
     }
 }
