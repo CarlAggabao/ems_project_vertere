@@ -55,4 +55,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
             "ORDER BY e.employeeCode DESC")
     List<String> findLatestEmployeeCodeByYear(@Param("yearPrefix") String yearPrefix,
                                               Pageable pageable);
+
+    // Count active employees
+    long countByStatus(EmployeeStatus status);
 }

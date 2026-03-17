@@ -23,4 +23,7 @@ public interface DepartmentRepository extends JpaRepository<Department, Long> {
     List<Department> searchDepartments(
             @Param("name") String name,
             @Param("status") DepartmentStatus status);
+
+    // Count active departments
+    long countByStatus(DepartmentStatus status);
 }

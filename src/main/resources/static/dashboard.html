@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMS — Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <span class="navbar-brand"><span>EMS</span> — Employee Management</span>
+    <div class="navbar-actions">
+        <span class="text-sm text-muted">Welcome, <strong id="navUsername">—</strong></span>
+        <button class="btn btn-danger btn-sm" onclick="handleLogout()">Sign out</button>
+    </div>
+</nav>
+
+<!-- Page Content -->
+<div class="container-xl anim-fade-in">
+
+    <!-- Page Header -->
+    <div class="flex-between mb-lg" style="margin-top: 2rem;">
+        <div>
+            <h1>Dashboard</h1>
+            <p class="subtitle">Here's what's happening in your organization.</p>
+        </div>
+        <span class="text-xs text-muted text-mono" id="lastUpdated"></span>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid mb-lg">
+
+        <div class="stat-card anim-fade-up" style="animation-delay: 0.05s;">
+            <p class="stat-label">Active Employees</p>
+            <p class="stat-value" id="totalEmployees">—</p>
+            <p class="stat-sub">currently onboarded</p>
+        </div>
+
+        <div class="stat-card anim-fade-up" style="animation-delay: 0.1s;">
+            <p class="stat-label">Departments</p>
+            <p class="stat-value" id="totalDepartments">—</p>
+            <p class="stat-sub">active divisions</p>
+        </div>
+
+        <div class="stat-card anim-fade-up" style="animation-delay: 0.15s;">
+            <p class="stat-label">Average Salary</p>
+            <p class="stat-value" id="averageSalary">—</p>
+            <p class="stat-sub">across active employees</p>
+        </div>
+
+        <div class="stat-card anim-fade-up" style="animation-delay: 0.2s;">
+            <p class="stat-label">Average Age</p>
+            <p class="stat-value" id="averageAge">—</p>
+            <p class="stat-sub">across active employees</p>
+        </div>
+
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="mb-md">
+        <h2 class="mb-md">Quick Navigation</h2>
+        <div class="nav-grid">
+
+            <a href="employees.html" class="nav-card anim-fade-up" style="animation-delay: 0.25s;">
+                <div class="nav-card-icon">👥</div>
+                <div>
+                    <p class="nav-card-title">Employees</p>
+                    <p class="nav-card-desc">Manage employee records, add new hires, update information</p>
+                </div>
+            </a>
+
+            <a href="departments.html" class="nav-card anim-fade-up" style="animation-delay: 0.3s;">
+                <div class="nav-card-icon">🏢</div>
+                <div>
+                    <p class="nav-card-title">Departments</p>
+                    <p class="nav-card-desc">Create and manage organizational departments</p>
+                </div>
+            </a>
+
+            <a href="reports.html" class="nav-card anim-fade-up" style="animation-delay: 0.35s;">
+                <div class="nav-card-icon">📊</div>
+                <div>
+                    <p class="nav-card-title">Reports</p>
+                    <p class="nav-card-desc">View employee reports by department and age</p>
+                </div>
+            </a>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

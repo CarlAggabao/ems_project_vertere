@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMS — Departments</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <span class="navbar-brand"><span>EMS</span> — Employee Management</span>
+    <div class="navbar-actions">
+        <span class="text-sm text-muted">Welcome, <strong id="navUsername">—</strong></span>
+        <button class="btn btn-secondary btn-sm" onclick="handleLogout()">Sign out</button>
+    </div>
+</nav>
+
+<!-- Page Content -->
+<div class="container-xl anim-fade-in">
+
+    <!-- Back to Dashboard -->
+    <div style="margin-top: 2rem;" class="mb-sm">
+        <a href="dashboard.html" class="text-sm text-muted">← Back to Dashboard</a>
+    </div>
+
+    <!-- Page Header -->
+    <div class="flex-between mb-lg">
+        <div>
+            <h1>Departments</h1>
+            <p class="subtitle">Manage your organizational departments.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openFormModal(null)">
+            + New Department
+        </button>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="search-bar mb-md">
+        <input
+                type="text"
+                id="searchInput"
+                placeholder="Search departments..."
+        />
+        <select id="statusFilter">
+            <option value="">All Status</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+        </select>
+    </div>
+
+    <!-- Alert -->
+    <div class="alert" id="alert"></div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="departmentTableBody">
+            <tr id="loadingRow">
+                <td colspan="4" class="text-center text-muted" style="padding: 2rem;">
+                    Loading departments...
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ============================================================
+     Create / Edit Modal
+     ============================================================ -->
+<div class="modal-overlay" id="formModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="formModalTitle">New Department</h2>
+            <button class="modal-close" onclick="closeFormModal()">✕</button>
+        </div>
+
+        <div class="alert" id="formAlert"></div>
+
+        <div class="form-group">
+            <label for="deptNameInput">Department Name</label>
+            <input
+                    type="text"
+                    id="deptNameInput"
+                    placeholder="e.g. Engineering"
+                    oninput="clearInvalid(this)"
+            />
+            <p class="field-hint" id="deptNameHint">Department name is required.</p>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeFormModal()">Cancel</button>
+            <button class="btn btn-primary" id="formSubmitBtn" onclick="handleFormSubmit()">
+                Save
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     Archive Confirmation Modal
+     ============================================================ -->
+<div class="modal-overlay" id="archiveModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Archive Department</h2>
+            <button class="modal-close" onclick="closeArchiveModal()">✕</button>
+        </div>
+
+        <p class="text-sm" style="margin-bottom: 1rem;">
+            Are you sure you want to archive
+            <strong id="archiveDeptName"></strong>?
+            This department will be marked as inactive.
+        </p>
+
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeArchiveModal()">Cancel</button>
+            <button class="btn btn-danger" id="archiveConfirmBtn" onclick="confirmArchive()">
+                Archive
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     Restore Confirmation Modal
+     ============================================================ -->
+<div class="modal-overlay" id="restoreModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Restore Department</h2>
+            <button class="modal-close" onclick="closeRestoreModal()">✕</button>
+        </div>
+
+        <p class="text-sm" style="margin-bottom: 1rem;">
+            Are you sure you want to restore
+            <strong id="restoreDeptName"></strong>?
+            This department will be marked as active again.
+        </p>
+
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeRestoreModal()">Cancel</button>
+            <button class="btn btn-primary" id="restoreConfirmBtn" onclick="confirmRestore()">
+                Restore
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/department.js"></script>
+</body>
+</html>

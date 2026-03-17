@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMS — Employees</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <span class="navbar-brand"><span>EMS</span> — Employee Management</span>
+    <div class="navbar-actions">
+        <span class="text-sm text-muted">Welcome, <strong id="navUsername">—</strong></span>
+        <button class="btn btn-secondary btn-sm" onclick="handleLogout()">Sign out</button>
+    </div>
+</nav>
+
+<!-- Page Content -->
+<div class="container-xl anim-fade-in">
+
+    <!-- Back Link -->
+    <div style="margin-top: 2rem;" class="mb-sm">
+        <a href="dashboard.html" class="text-sm text-muted">← Back to Dashboard</a>
+    </div>
+
+    <!-- Page Header -->
+    <div class="flex-between mb-lg">
+        <div>
+            <h1>Employees</h1>
+            <p class="subtitle">Manage your employee records.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openFormModal(null)">
+            + New Employee
+        </button>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="search-bar mb-md">
+        <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by name, code, or department..."
+        />
+        <select id="deptFilter">
+            <option value="">All Departments</option>
+        </select>
+        <select id="statusFilter">
+            <option value="">All Status</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+        </select>
+    </div>
+
+    <!-- Page Alert -->
+    <div class="alert" id="alert"></div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table>
+            <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Salary</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="employeeTableBody">
+            <tr id="loadingRow">
+                <td colspan="6" class="text-center text-muted"
+                    style="padding: 2rem;">
+                    Loading employees...
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination" style="display:none;">
+        <span class="text-sm text-muted" id="paginationInfo"></span>
+        <div class="pagination-controls" id="paginationControls"></div>
+    </div>
+
+</div>
+
+<!-- ============================================================
+     Create / Edit Modal
+     ============================================================ -->
+<div class="modal-overlay" id="formModal">
+    <div class="modal" style="max-width: 560px;">
+        <div class="modal-header">
+            <h2 id="formModalTitle">New Employee</h2>
+            <button class="modal-close" onclick="closeFormModal()">✕</button>
+        </div>
+
+        <div class="alert" id="formAlert"></div>
+
+        <!-- Name Row -->
+        <div class="form-row">
+            <div class="form-group">
+                <label for="firstNameInput">First Name</label>
+                <input type="text" id="firstNameInput"
+                       placeholder="e.g. John"
+                       oninput="clearInvalid(this)"/>
+                <p class="field-hint" id="firstNameHint">First name is required.</p>
+            </div>
+            <div class="form-group">
+                <label for="lastNameInput">Last Name</label>
+                <input type="text" id="lastNameInput"
+                       placeholder="e.g. Doe"
+                       oninput="clearInvalid(this)"/>
+                <p class="field-hint" id="lastNameHint">Last name is required.</p>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="middleNameInput">Middle Name <span class="text-muted">(optional)</span></label>
+            <input type="text" id="middleNameInput" placeholder="e.g. Michael"/>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="dobInput">Date of Birth</label>
+                <input type="date" id="dobInput" oninput="clearInvalid(this)"/>
+                <p class="field-hint" id="dobHint">Date of birth is required.</p>
+            </div>
+            <div class="form-group">
+                <label for="salaryInput">Salary</label>
+                <input type="number" id="salaryInput"
+                       placeholder="e.g. 50000"
+                       min="0" step="0.01"
+                       oninput="clearInvalid(this)"/>
+                <p class="field-hint" id="salaryHint">Valid salary is required.</p>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="deptSelect">Department</label>
+            <select id="deptSelect" oninput="clearInvalid(this)">
+                <option value="">Select a department</option>
+            </select>
+            <p class="field-hint" id="deptHint">Department is required.</p>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeFormModal()">
+                Cancel
+            </button>
+            <button class="btn btn-primary" id="formSubmitBtn"
+                    onclick="handleFormSubmit()">
+                Create
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     Archive Confirmation Modal
+     ============================================================ -->
+<div class="modal-overlay" id="archiveModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Archive Employee</h2>
+            <button class="modal-close" onclick="closeArchiveModal()">✕</button>
+        </div>
+        <p class="text-sm" style="margin-bottom: 1rem;">
+            Are you sure you want to archive
+            <strong id="archiveEmpName"></strong>?
+            They will be marked as inactive.
+        </p>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeArchiveModal()">
+                Cancel
+            </button>
+            <button class="btn btn-danger" id="archiveConfirmBtn"
+                    onclick="confirmArchive()">
+                Archive
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     Restore Confirmation Modal
+     ============================================================ -->
+<div class="modal-overlay" id="restoreModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Restore Employee</h2>
+            <button class="modal-close" onclick="closeRestoreModal()">✕</button>
+        </div>
+        <p class="text-sm" style="margin-bottom: 1rem;">
+            Are you sure you want to restore
+            <strong id="restoreEmpName"></strong>?
+            They will be marked as active again.
+        </p>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeRestoreModal()">
+                Cancel
+            </button>
+            <button class="btn btn-success" id="restoreConfirmBtn"
+                    onclick="confirmRestore()">
+                Restore
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/employee.js"></script>
+</body>
+</html>

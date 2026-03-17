@@ -16,6 +16,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
 
 @Service
@@ -54,6 +55,11 @@ public class EmployeeService {
                     "Cannot assign employee to an inactive department.");
         }
 
+        // Validate minimum age of 18
+        if (Period.between(request.getDateOfBirth(), LocalDate.now()).getYears() < 18) {
+            throw new RuntimeException("Employee must be at least 18 years old.");
+        }
+
         Employee employee = new Employee();
         employee.setFirstName(request.getFirstName());
         employee.setMiddleName(request.getMiddleName());
@@ -80,6 +86,11 @@ public class EmployeeService {
         if (department.getStatus() == DepartmentStatus.INACTIVE) {
             throw new RuntimeException(
                     "Cannot assign employee to an inactive department.");
+        }
+
+        // Validate minimum age of 18
+        if (Period.between(request.getDateOfBirth(), LocalDate.now()).getYears() < 18) {
+            throw new RuntimeException("Employee must be at least 18 years old.");
         }
 
         employee.setFirstName(request.getFirstName());
@@ -116,6 +127,15 @@ public class EmployeeService {
         // Validate BEFORE modifying
         if (employee.getStatus() == EmployeeStatus.ACTIVE) {
             throw new RuntimeException("Employee is already active.");
+        }
+
+        // Check if their department is still active
+        // before allowing restore
+        if (employee.getDepartment().getStatus() == DepartmentStatus.INACTIVE) {
+            throw new RuntimeException(
+                    "Cannot restore employee. Department '"
+                            + employee.getDepartment().getName()
+                            + "' is inactive. Please activate the department first.");
         }
 
         employee.setStatus(EmployeeStatus.ACTIVE);
