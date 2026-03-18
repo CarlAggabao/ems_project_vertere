@@ -93,3 +93,69 @@ function formatCurrency(value) {
         minimumFractionDigits: 2
     }).format(value);
 }
+
+/**
+ * Blocks numeric key presses on name fields
+ * Used with onkeypress attribute
+ * @param {KeyboardEvent} event
+ * @returns {boolean} false = block the key, true = allow
+ */
+function blockNumbers(event) {
+    const char = String.fromCharCode(event.which);
+    // Allow: letters, spaces, hyphens, apostrophes, accented chars
+    return /^[a-zA-ZÀ-ÿ\s\-']$/.test(char);
+}
+
+/**
+ * Blocks negative sign and 'e' from number inputs
+ * 'e' is blocked because browsers allow scientific
+ * notation in number inputs e.g. "1e5" = 100000
+ * which bypasses our validation
+ * @param {KeyboardEvent} event
+ */
+function blockNegative(event) {
+    return event.key !== '-' && event.key !== 'e' && event.key !== 'E';
+}
+
+/**
+ * Watches multiple fields and enables/disables a button
+ * based on whether ALL required fields have values
+ *
+ * @param {string} btnId - button to enable/disable
+ * @param {string[]} fieldIds - fields to watch
+ * @param {Function} [extraCheck] - optional extra condition
+ *
+ * Usage:
+ * watchFields('submitBtn', ['username', 'password']);
+ */
+function watchFields(btnId, fieldIds, extraCheck = null) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+
+    function evaluate() {
+        // Check all fields have non-empty values
+        const allFilled = fieldIds.every(id => {
+            const el = document.getElementById(id);
+            return el && el.value.trim() !== '';
+        });
+
+        // Run extra check if provided
+        const extraPassed = extraCheck ? extraCheck() : true;
+
+        btn.disabled = !(allFilled && extraPassed);
+    }
+
+    // Watch each field for changes
+    fieldIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+
+        // input fires on typing
+        // change fires on select/dropdown changes
+        el.addEventListener('input', evaluate);
+        el.addEventListener('change', evaluate);
+    });
+
+    // Run once on setup to set initial state
+    evaluate();
+}

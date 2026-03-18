@@ -13,6 +13,11 @@
 // 'dept' or 'age'
 let activeTab = 'dept';
 
+// Store fetched report data for PDF use
+// Avoids scraping rendered HTML which causes formatting bugs
+let deptReportData = [];
+let ageReportData  = [];
+
 /* ============================================================
    On Page Load
    ============================================================ */
@@ -25,6 +30,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Load age report immediately since it needs no filter
     fetchByAge();
+
+    // Watch dept select for export button state
+        document.getElementById('deptSelect')
+            .addEventListener('change', () => {
+                // Directly evaluate — no dispatching events!
+                document.getElementById('exportBtn').disabled =
+                    document.getElementById('deptSelect').value === '';
+            });
+
+        // Age tab export always enabled on load
+        // since it needs no filter
+        if (activeTab === 'age') {
+            document.getElementById('exportBtn').disabled = false;
+        }
 });
 
 /* ============================================================
@@ -46,6 +65,17 @@ function switchTab(tab) {
         = tab === 'dept' ? 'block' : 'none';
     document.getElementById('panelAge').style.display
         = tab === 'age' ? 'block' : 'none';
+
+    // Re-evaluate export button on tab switch
+        const exportBtn = document.getElementById('exportBtn');
+        if (tab === 'age') {
+            // Age tab — always enabled
+            exportBtn.disabled = false;
+        } else {
+            // Dept tab — only enabled if dept selected
+            exportBtn.disabled =
+                !document.getElementById('deptSelect').value;
+        }
 }
 
 /* ============================================================
@@ -101,6 +131,7 @@ async function fetchByDepartment() {
         if (handle403(response)) return;
 
         const employees = await response.json();
+        deptReportData = employees; // ← store AFTER response is defined
 
         // Update report header with department name and count
         document.getElementById('deptReportTitle').textContent
@@ -175,6 +206,7 @@ async function fetchByAge() {
         if (handle403(response)) return;
 
         const employees = await response.json();
+        ageReportData = employees; // ← store for PDF
 
         // Update meta info
         document.getElementById('ageReportMeta').textContent
@@ -233,33 +265,192 @@ function renderAgeTable(employees) {
    User can save as PDF from there
    CSS @media print rules control the print layout
    ============================================================ */
+//function exportPDF() {
+//    // Set document title so the PDF filename is meaningful
+//    const originalTitle = document.title;
+//
+//    if (activeTab === 'dept') {
+//        const deptName = document.getElementById('deptSelect')
+//            .options[document.getElementById('deptSelect').selectedIndex].text;
+//
+//        // Prevent printing if no department selected
+//        if (!document.getElementById('deptSelect').value) {
+//            showAlert(
+//                'Please select a department before exporting.', 'error');
+//            return;
+//        }
+//
+//        document.title = `EMS Report — ${deptName} Department`;
+//    } else {
+//        const sort = document.getElementById('sortSelect').value;
+//        document.title = `EMS Report — Employees by Age (${
+//            sort === 'asc' ? 'Oldest First' : 'Youngest First'})`;
+//    }
+//
+//    // Trigger browser print
+//    window.print();
+//
+//    // Restore original title after print dialog closes
+//    setTimeout(() => { document.title = originalTitle; }, 1000);
+//}
+
+/* ============================================================
+   PDF Export — jsPDF with AutoTable
+   Generates a proper PDF document with headers and tables
+   ============================================================ */
 function exportPDF() {
-    // Set document title so the PDF filename is meaningful
-    const originalTitle = document.title;
+
+//    // Validate dept selection before export
+//    if (activeTab === 'dept' &&
+//        !document.getElementById('deptSelect').value) {
+//        showAlert('Please select a department before exporting.', 'error');
+//        return;
+//    }
+
+    // Initialize jsPDF — 'p' = portrait, 'mm' = millimeters, 'a4' = page size
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p', 'mm', 'a4');
+
+    // Page dimensions
+    const pageWidth  = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin     = 15;
+
+    // ── Header Bar ──────────────────────────────────────────
+    // Dark header background across the top
+    doc.setFillColor(26, 25, 22); // --text-primary color
+    doc.rect(0, 0, pageWidth, 25, 'F');
+
+    // EMS title in header
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(14);
+    doc.setFont('helvetica', 'bold');
+    doc.text('EMS — Employee Management System', margin, 16);
+
+    // ── Report Title ─────────────────────────────────────────
+    doc.setTextColor(26, 25, 22);
+    doc.setFontSize(18);
+    doc.setFont('helvetica', 'bold');
+
+    let reportTitle = '';
+    let reportMeta  = '';
+    let tableColumns = [];
+    let tableRows    = [];
 
     if (activeTab === 'dept') {
         const deptName = document.getElementById('deptSelect')
-            .options[document.getElementById('deptSelect').selectedIndex].text;
+            .options[document.getElementById('deptSelect')
+            .selectedIndex].text;
+        const meta = document.getElementById('deptReportMeta').textContent;
 
-        // Prevent printing if no department selected
-        if (!document.getElementById('deptSelect').value) {
-            showAlert(
-                'Please select a department before exporting.', 'error');
-            return;
-        }
+        reportTitle  = `${deptName} Department Report`;
+        reportMeta   = meta;
+        tableColumns = ['Code', 'Name', 'Date of Birth', 'Salary', 'Status'];
 
-        document.title = `EMS Report — ${deptName} Department`;
+        // Build rows from stored data — not from DOM!
+        tableRows = deptReportData.map(emp => [
+            emp.employeeCode,
+            buildFullName(emp),           // ← clean name helper
+            formatDate(emp.dateOfBirth),
+            formatCurrencyRaw(emp.salary), // ← plain number format
+            emp.status
+        ]);
+
     } else {
-        const sort = document.getElementById('sortSelect').value;
-        document.title = `EMS Report — Employees by Age (${
-            sort === 'asc' ? 'Oldest First' : 'Youngest First'})`;
+        const meta = document.getElementById('ageReportMeta').textContent;
+
+        reportTitle  = 'Employee Age Report';
+        reportMeta   = meta;
+        tableColumns = ['Code', 'Name', 'Department',
+                        'Date of Birth', 'Age', 'Salary', 'Status'];
+
+        // Build rows from stored data — not from DOM!
+        tableRows = ageReportData.map(emp => [
+            emp.employeeCode,
+            buildFullName(emp),           // ← clean name helper
+            emp.department.name,
+            formatDate(emp.dateOfBirth),
+            `${calculateAge(emp.dateOfBirth)} yrs`,
+            formatCurrencyRaw(emp.salary), // ← plain number format
+            emp.status
+        ]);
     }
 
-    // Trigger browser print
-    window.print();
+    // Draw report title
+    doc.text(reportTitle, margin, 38);
 
-    // Restore original title after print dialog closes
-    setTimeout(() => { document.title = originalTitle; }, 1000);
+    // ── Meta Info ─────────────────────────────────────────────
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(122, 118, 112); // --text-secondary color
+    doc.text(reportMeta, margin, 46);
+
+    // Generated date
+    const generatedDate = new Date().toLocaleDateString('en-PH', {
+        year: 'numeric', month: 'long', day: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+    });
+    doc.text(`Generated: ${generatedDate}`, margin, 52);
+
+    // ── Table ─────────────────────────────────────────────────
+    doc.autoTable({
+        head: [tableColumns],
+        body: tableRows,
+        startY: 58,          // start below the header section
+        margin: { left: margin, right: margin },
+        styles: {
+            fontSize: 9,
+            cellPadding: 3,
+            textColor: [26, 25, 22],
+        },
+        headStyles: {
+            fillColor: [26, 25, 22],  // dark header
+            textColor: [255, 255, 255],
+            fontStyle: 'bold',
+            fontSize: 9,
+        },
+        alternateRowStyles: {
+            fillColor: [245, 244, 240], // --bg color for alternating rows
+        },
+        // Highlight INACTIVE status rows subtly
+        didParseCell: function(data) {
+            if (data.section === 'body') {
+                const lastCell = data.row.cells[data.row.cells.length - 1];
+                if (lastCell && lastCell.raw === 'INACTIVE') {
+                    data.cell.styles.textColor = [192, 57, 43]; // --error color
+                }
+            }
+        }
+    });
+
+    // ── Footer ────────────────────────────────────────────────
+    // Page numbers at the bottom of each page
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(122, 118, 112);
+        doc.text(
+            `Page ${i} of ${totalPages}`,
+            pageWidth - margin,
+            pageHeight - 8,
+            { align: 'right' }
+        );
+        doc.text(
+            'EMS — Confidential',
+            margin,
+            pageHeight - 8
+        );
+    }
+
+    // ── Save ─────────────────────────────────────────────────
+    // Generate filename based on report type and date
+    const dateStr = new Date().toISOString().split('T')[0];
+    const filename = activeTab === 'dept'
+        ? `EMS_Department_Report_${dateStr}.pdf`
+        : `EMS_Age_Report_${dateStr}.pdf`;
+
+    doc.save(filename);
 }
 
 /* ============================================================
@@ -308,4 +499,30 @@ function showAlert(message, type) {
     alert.textContent = message;
     alert.className = `alert alert-${type}`;
     setTimeout(() => { alert.className = 'alert'; }, 4000);
+}
+
+/**
+ * Builds full name cleanly for PDF
+ * Handles optional middle name gracefully
+ * e.g. "John Michael Doe" or "John Doe"
+ */
+function buildFullName(emp) {
+    return emp.middleName
+        ? `${emp.firstName} ${emp.middleName} ${emp.lastName}`
+        : `${emp.firstName} ${emp.lastName}`;
+}
+
+/**
+ * Format currency for PDF — plain text, no HTML entities
+ * Uses same Intl.NumberFormat but returns clean string
+ * e.g. 65000 → "₱65,000.00"
+ */
+function formatCurrencyRaw(value) {
+    if (value === null || value === undefined) return '—';
+    // Use 'code' style instead of 'currency symbol'
+    // PHP 65,000.00 instead of ₱65,000.00
+    return 'PHP ' + new Intl.NumberFormat('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(value);
 }

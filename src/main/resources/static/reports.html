@@ -13,7 +13,7 @@
     <span class="navbar-brand"><span>EMS</span> — Employee Management</span>
     <div class="navbar-actions">
         <span class="text-sm text-muted">Welcome, <strong id="navUsername">—</strong></span>
-        <button class="btn btn-secondary btn-sm" onclick="handleLogout()">Sign out</button>
+        <button class="btn btn-danger btn-sm" onclick="handleLogout()">Sign out</button>
     </div>
 </nav>
 
@@ -30,7 +30,7 @@
             <h1>Reports</h1>
             <p class="subtitle">View and export employee reports.</p>
         </div>
-        <button class="btn btn-primary" onclick="exportPDF()">
+        <button class="btn btn-primary" id="exportBtn" onclick="exportPDF()" disabled>
             ⬇ Export PDF
         </button>
     </div>
@@ -141,6 +141,9 @@
     </div>
 
 </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
 <script src="js/auth.js"></script>
 <script src="js/utils.js"></script>

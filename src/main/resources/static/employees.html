@@ -13,7 +13,7 @@
     <span class="navbar-brand"><span>EMS</span> — Employee Management</span>
     <div class="navbar-actions">
         <span class="text-sm text-muted">Welcome, <strong id="navUsername">—</strong></span>
-        <button class="btn btn-secondary btn-sm" onclick="handleLogout()">Sign out</button>
+        <button class="btn btn-danger btn-sm" onclick="handleLogout()">Sign out</button>
     </div>
 </nav>
 
@@ -103,44 +103,48 @@
         <!-- Name Row -->
         <div class="form-row">
             <div class="form-group">
-                <label for="firstNameInput">First Name</label>
+                <label for="firstNameInput">First Name <span class="required">*</span></label>
                 <input type="text" id="firstNameInput"
                        placeholder="e.g. John"
-                       oninput="clearInvalid(this)"/>
+                       oninput="clearInvalid(this)"
+                       onkeypress="return blockNumbers(event)"/>
                 <p class="field-hint" id="firstNameHint">First name is required.</p>
             </div>
             <div class="form-group">
-                <label for="lastNameInput">Last Name</label>
+                <label for="lastNameInput">Last Name <span class="required">*</span></label>
                 <input type="text" id="lastNameInput"
                        placeholder="e.g. Doe"
-                       oninput="clearInvalid(this)"/>
+                       oninput="clearInvalid(this)"
+                       onkeypress="return blockNumbers(event)"/>
                 <p class="field-hint" id="lastNameHint">Last name is required.</p>
             </div>
         </div>
 
         <div class="form-group">
             <label for="middleNameInput">Middle Name <span class="text-muted">(optional)</span></label>
-            <input type="text" id="middleNameInput" placeholder="e.g. Michael"/>
+            <input type="text" id="middleNameInput" placeholder="e.g. Michael" onkeypress="return blockNumbers(event)"/>
+            <p class="field-hint" id="middleNameHint"></p>
         </div>
 
         <div class="form-row">
             <div class="form-group">
-                <label for="dobInput">Date of Birth</label>
-                <input type="date" id="dobInput" oninput="clearInvalid(this)"/>
+                <label for="dobInput">Date of Birth <span class="required">*</span></label>
+                <input type="date" id="dobInput" min="1900-01-01" oninput="clearInvalid(this)"/>
                 <p class="field-hint" id="dobHint">Date of birth is required.</p>
             </div>
             <div class="form-group">
-                <label for="salaryInput">Salary</label>
+                <label for="salaryInput">Salary <span class="required">*</span></label>
                 <input type="number" id="salaryInput"
                        placeholder="e.g. 50000"
                        min="0" step="0.01"
-                       oninput="clearInvalid(this)"/>
+                       oninput="clearInvalid(this)"
+                       onkeypress="return blockNegative(event)"/>
                 <p class="field-hint" id="salaryHint">Valid salary is required.</p>
             </div>
         </div>
 
         <div class="form-group">
-            <label for="deptSelect">Department</label>
+            <label for="deptSelect">Department <span class="required">*</span></label>
             <select id="deptSelect" oninput="clearInvalid(this)">
                 <option value="">Select a department</option>
             </select>
@@ -152,7 +156,8 @@
                 Cancel
             </button>
             <button class="btn btn-primary" id="formSubmitBtn"
-                    onclick="handleFormSubmit()">
+                    onclick="handleFormSubmit()"
+                    disabled>
                 Create
             </button>
         </div>

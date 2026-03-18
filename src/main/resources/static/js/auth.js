@@ -211,29 +211,38 @@ async function handleRegister() {
     hideAlert();
     let hasError = false;
 
-    // Validate username
-    if (!username) {
-        setInvalid('username', 'usernameHint');
-        hasError = true;
-    } else {
-        clearFieldError('username', 'usernameHint');
-    }
+    // Validate username with specific message
+        const usernameError = validateUsername(username);
+        if (usernameError) {
+            document.getElementById('username').classList.add('invalid');
+            document.getElementById('usernameHint').textContent = usernameError;
+            document.getElementById('usernameHint').classList.add('visible');
+            hasError = true;
+        } else {
+            clearFieldError('username', 'usernameHint');
+        }
 
-    // Validate password
-    if (!password) {
-        setInvalid('password', 'passwordHint');
-        hasError = true;
-    } else {
-        clearFieldError('password', 'passwordHint');
-    }
+        // Validate password with specific message
+        const passwordError = validatePassword(password);
+        if (passwordError) {
+            document.getElementById('password').classList.add('invalid');
+            document.getElementById('passwordHint').textContent = passwordError;
+            document.getElementById('passwordHint').classList.add('visible');
+            hasError = true;
+        } else {
+            clearFieldError('password', 'passwordHint');
+        }
 
-    // Validate confirm password
-    if (!confirmPassword || password !== confirmPassword) {
-        setInvalid('confirmPassword', 'confirmHint');
-        hasError = true;
-    } else {
-        clearFieldError('confirmPassword', 'confirmHint');
-    }
+        // Validate confirm password with specific message
+        const confirmError = validateConfirmPassword(password, confirmPassword);
+        if (confirmError) {
+            document.getElementById('confirmPassword').classList.add('invalid');
+            document.getElementById('confirmHint').textContent = confirmError;
+            document.getElementById('confirmHint').classList.add('visible');
+            hasError = true;
+        } else {
+            clearFieldError('confirmPassword', 'confirmHint');
+        }
 
     if (hasError) return;
 
@@ -265,6 +274,50 @@ async function handleRegister() {
 }
 
 /* ============================================================
+   Validation Helpers
+   ============================================================ */
+
+/**
+ * Validate username
+ * Rules: required, min 3 characters, no spaces
+ */
+function validateUsername(username) {
+    if (!username) return 'Username is required.';
+    if (username.length < 3)
+        return 'Username must be at least 3 characters.';
+    if (/\s/.test(username))
+        return 'Username cannot contain spaces.';
+    return null; // null = valid
+}
+
+/**
+ * Validate password strength
+ * Rules: min 8 chars, 1 uppercase, 1 number
+ */
+function validatePassword(password) {
+    if (!password)
+        return 'Password is required.';
+    if (password.length < 8)
+        return 'Password must be at least 8 characters.';
+    if (!/[A-Z]/.test(password))
+        return 'Password must contain at least 1 uppercase letter.';
+    if (!/[0-9]/.test(password))
+        return 'Password must contain at least 1 number.';
+    return null; // null = valid
+}
+
+/**
+ * Validate confirm password
+ */
+function validateConfirmPassword(password, confirmPassword) {
+    if (!confirmPassword)
+        return 'Please confirm your password.';
+    if (password !== confirmPassword)
+        return 'Passwords do not match.';
+    return null;
+}
+
+/* ============================================================
    Logout
    ============================================================ */
 function handleLogout() {
@@ -280,4 +333,19 @@ document.addEventListener('keydown', (e) => {
 
     if (document.getElementById('loginBtn'))    handleLogin();
     if (document.getElementById('registerBtn')) handleRegister();
+});
+
+// At the bottom of auth.js
+document.addEventListener('DOMContentLoaded', () => {
+
+    // Register page — watch username, password, confirmPassword
+    if (document.getElementById('registerBtn')) {
+        watchFields('registerBtn',
+            ['username', 'password', 'confirmPassword']);
+    }
+
+    // Login page — watch username and password
+    if (document.getElementById('loginBtn')) {
+        watchFields('loginBtn', ['username', 'password']);
+    }
 });

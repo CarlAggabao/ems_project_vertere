@@ -13,7 +13,7 @@
     <span class="navbar-brand"><span>EMS</span> — Employee Management</span>
     <div class="navbar-actions">
         <span class="text-sm text-muted">Welcome, <strong id="navUsername">—</strong></span>
-        <button class="btn btn-secondary btn-sm" onclick="handleLogout()">Sign out</button>
+        <button class="btn btn-danger btn-sm" onclick="handleLogout()">Sign out</button>
     </div>
 </nav>
 
@@ -100,7 +100,7 @@
 
         <div class="modal-footer">
             <button class="btn btn-secondary" onclick="closeFormModal()">Cancel</button>
-            <button class="btn btn-primary" id="formSubmitBtn" onclick="handleFormSubmit()">
+            <button class="btn btn-primary" id="formSubmitBtn" onclick="handleFormSubmit()" disabled>
                 Save
             </button>
         </div>

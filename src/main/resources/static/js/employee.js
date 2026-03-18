@@ -303,6 +303,23 @@ function openFormModal(emp) {
     document.getElementById('formModal').classList.add('visible');
     setTimeout(() =>
         document.getElementById('firstNameInput').focus(), 100);
+
+    document.getElementById('formModal').classList.add('visible');
+
+        // Watch all required fields
+        // Middle name excluded — it's optional
+        setTimeout(() => {
+            watchFields('formSubmitBtn', [
+                'firstNameInput',
+                'lastNameInput',
+                'dobInput',
+                'salaryInput',
+                'deptSelect'
+            ]);
+        }, 50);
+
+        setTimeout(() =>
+            document.getElementById('firstNameInput').focus(), 100);
 }
 
 function closeFormModal() {
@@ -310,52 +327,115 @@ function closeFormModal() {
     currentEmpId = null;
 }
 
-/** Validate form fields — returns true if valid */
 function validateForm() {
     let valid = true;
 
     const firstName = document.getElementById('firstNameInput').value.trim();
     const lastName  = document.getElementById('lastNameInput').value.trim();
+    const middleName = document.getElementById('middleNameInput').value.trim();
     const dob       = document.getElementById('dobInput').value;
     const salary    = document.getElementById('salaryInput').value;
     const deptId    = document.getElementById('deptSelect').value;
 
+    const nameRegex = /^[a-zA-ZÀ-ÿ\s\-']+$/;
+
+    // First name — required, min 2 chars
     if (!firstName) {
-        setInvalid('firstNameInput', 'firstNameHint');
+        showFieldError('firstNameInput', 'firstNameHint',
+            'First name is required.');
         valid = false;
+    } else if (firstName.length < 2) {
+        showFieldError('firstNameInput', 'firstNameHint',
+            'First name must be at least 2 characters.');
+        valid = false;
+    } else if (!nameRegex.test(firstName)) {
+        showFieldError('firstNameInput', 'firstNameHint',
+             'First name must contain letters only.');
+         valid = false;
     } else {
         clearFieldError('firstNameInput', 'firstNameHint');
     }
 
+    // Last name — required, min 2 chars
     if (!lastName) {
-        setInvalid('lastNameInput', 'lastNameHint');
+        showFieldError('lastNameInput', 'lastNameHint',
+            'Last name is required.');
+        valid = false;
+    } else if (lastName.length < 2) {
+        showFieldError('lastNameInput', 'lastNameHint',
+            'Last name must be at least 2 characters.');
+        valid = false;
+    } else if (!nameRegex.test(lastName)) {
+        showFieldError('lastNameInput', 'lastNameHint',
+            'Last name must contain letters only.');
         valid = false;
     } else {
         clearFieldError('lastNameInput', 'lastNameHint');
     }
 
+    if (middleName && middleName.length < 2) {
+        showFieldError('middleNameInput', 'middleNameHint',
+            'Middle name must be at least 2 characters.');
+        valid = false;
+    } else if (middleName && !nameRegex.test(middleName)) {
+        showFieldError('middleNameInput', 'middleNameHint',
+            'Middle name must contain letters only.');
+        valid = false;
+    } else {
+        clearFieldError('middleNameInput', 'middleNameHint');
+    }
+
+    // Date of birth — required
     if (!dob) {
-        setInvalid('dobInput', 'dobHint');
+        showFieldError('dobInput', 'dobHint',
+            'Date of birth is required.');
         valid = false;
     } else {
         clearFieldError('dobInput', 'dobHint');
     }
 
-    if (!salary || parseFloat(salary) <= 0) {
-        setInvalid('salaryInput', 'salaryHint');
+    // Salary — required, must be positive number
+    if (!salary) {
+        showFieldError('salaryInput', 'salaryHint',
+            'Salary is required.');
+        valid = false;
+    } else if (parseFloat(salary) <= 6500) {
+        showFieldError('salaryInput', 'salaryHint',
+            'Salary must be at least ₱6500.00.');
+        valid = false;
+    } else if (parseFloat(salary) > 9999999.99) {
+        showFieldError('salaryInput', 'salaryHint',
+            'Salary cannot exceed ₱9,999,999.99.');
         valid = false;
     } else {
         clearFieldError('salaryInput', 'salaryHint');
     }
 
+    // Department — required
     if (!deptId) {
-        setInvalid('deptSelect', 'deptHint');
+        showFieldError('deptSelect', 'deptHint',
+            'Please select a department.');
         valid = false;
     } else {
         clearFieldError('deptSelect', 'deptHint');
     }
 
     return valid;
+}
+
+/**
+ * Show a specific error message on a field
+ * More flexible than setInvalid() from utils.js
+ * since we can pass a custom message
+ */
+function showFieldError(inputId, hintId, message) {
+    const input = document.getElementById(inputId);
+    const hint  = document.getElementById(hintId);
+    if (input) input.classList.add('invalid');
+    if (hint) {
+        hint.textContent = message; // ← dynamic message!
+        hint.classList.add('visible');
+    }
 }
 
 function clearFormErrors() {

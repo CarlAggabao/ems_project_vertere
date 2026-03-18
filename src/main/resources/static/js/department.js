@@ -159,6 +159,17 @@ function openFormModal(dept) {
     // Focus the input for better UX
     setTimeout(() =>
         document.getElementById('deptNameInput').focus(), 100);
+
+    document.getElementById('formModal').classList.add('visible');
+
+        // Watch dept name field — enable submit only when filled
+        // Small timeout ensures the modal is visible before watching
+        setTimeout(() => {
+            watchFields('formSubmitBtn', ['deptNameInput']);
+        }, 50);
+
+        setTimeout(() =>
+            document.getElementById('deptNameInput').focus(), 100);
 }
 
 function closeFormModal() {
