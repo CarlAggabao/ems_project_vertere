@@ -12,6 +12,8 @@ let currentDeptId = null;
 let pendingArchiveId = null;
 let pendingRestoreId = null;
 
+const departmentMap = new Map();
+
 /* ============================================================
    On Page Load
    ============================================================ */
@@ -74,7 +76,6 @@ async function fetchDepartments() {
 function renderTable(departments) {
     const tbody = document.getElementById('departmentTableBody');
 
-    // Handle empty state — no departments found
     if (departments.length === 0) {
         tbody.innerHTML = `
             <tr>
@@ -86,8 +87,9 @@ function renderTable(departments) {
         return;
     }
 
-    // Build table rows from departments array
-    // Each row has ID, Name, Status badge, and Actions
+    // Store each department in the map by ID
+    departments.forEach(dept => departmentMap.set(dept.id, dept));
+
     tbody.innerHTML = departments.map(dept => `
         <tr>
             <td class="text-mono text-sm">${dept.id}</td>
@@ -101,20 +103,18 @@ function renderTable(departments) {
             </td>
             <td>
                 <div class="flex gap-sm">
-                    <!-- Edit button — passes full dept object to openFormModal -->
+                    <!-- Pass ID only — safe for any department name -->
                     <button class="btn btn-secondary btn-sm"
-                        onclick='openFormModal(${JSON.stringify(dept)})'>
+                        onclick="openFormModal(${dept.id})">
                         Edit
                     </button>
-
-                    <!-- Archive/Restore — shown based on current status -->
                     ${dept.status === 'ACTIVE'
                         ? `<button class="btn btn-danger btn-sm"
-                                onclick="openArchiveModal(${dept.id}, '${dept.name}')">
+                                onclick="openArchiveModal(${dept.id})">
                                 Archive
                            </button>`
                         : `<button class="btn btn-success btn-sm"
-                                onclick="openRestoreModal(${dept.id}, '${dept.name}')">
+                                onclick="openRestoreModal(${dept.id})">
                                 Restore
                            </button>`
                     }
@@ -132,44 +132,77 @@ function renderTable(departments) {
  * Opens the form modal in either create or edit mode
  * @param {Object|null} dept - null for create, dept object for edit
  */
-function openFormModal(dept) {
-    // Reset form state first
+//function openFormModal(dept) {
+//    // Reset form state first
+//    clearFieldError('deptNameInput', 'deptNameHint');
+//    hideFormAlert();
+//
+//    if (dept) {
+//        // Edit mode — pre-fill the form with existing data
+//        document.getElementById('formModalTitle').textContent
+//            = 'Edit Department';
+//        document.getElementById('deptNameInput').value = dept.name;
+//        document.getElementById('formSubmitBtn').textContent = 'Save Changes';
+//        currentDeptId = dept.id; // remember which dept we're editing
+//    } else {
+//        // Create mode — empty form
+//        document.getElementById('formModalTitle').textContent
+//            = 'New Department';
+//        document.getElementById('deptNameInput').value = '';
+//        document.getElementById('formSubmitBtn').textContent = 'Create';
+//        currentDeptId = null; // null signals create mode
+//    }
+//
+//    // Show the modal
+//    document.getElementById('formModal').classList.add('visible');
+//
+//    // Focus the input for better UX
+//    setTimeout(() =>
+//        document.getElementById('deptNameInput').focus(), 100);
+//
+//    document.getElementById('formModal').classList.add('visible');
+//
+//        // Watch dept name field — enable submit only when filled
+//        // Small timeout ensures the modal is visible before watching
+//        setTimeout(() => {
+//            watchFields('formSubmitBtn', ['deptNameInput']);
+//        }, 50);
+//
+//        setTimeout(() =>
+//            document.getElementById('deptNameInput').focus(), 100);
+//}
+
+function openFormModal(deptId) {
     clearFieldError('deptNameInput', 'deptNameHint');
     hideFormAlert();
 
-    if (dept) {
-        // Edit mode — pre-fill the form with existing data
+    if (deptId) {
+        // Retrieve department from map using ID
+        const dept = departmentMap.get(deptId);
+
         document.getElementById('formModalTitle').textContent
             = 'Edit Department';
         document.getElementById('deptNameInput').value = dept.name;
         document.getElementById('formSubmitBtn').textContent = 'Save Changes';
-        currentDeptId = dept.id; // remember which dept we're editing
+        currentDeptId = deptId;
     } else {
-        // Create mode — empty form
         document.getElementById('formModalTitle').textContent
             = 'New Department';
         document.getElementById('deptNameInput').value = '';
         document.getElementById('formSubmitBtn').textContent = 'Create';
-        currentDeptId = null; // null signals create mode
+        currentDeptId = null;
     }
 
-    // Show the modal
     document.getElementById('formModal').classList.add('visible');
-
-    // Focus the input for better UX
+    // Watch dept name field — enable submit only when filled
+                // Small timeout ensures the modal is visible before watching
+                setTimeout(() =>
+                      document.getElementById('deptNameInput').focus(), 100);
+                setTimeout(() => {
+                    watchFields('formSubmitBtn', ['deptNameInput']);
+                }, 50);
     setTimeout(() =>
         document.getElementById('deptNameInput').focus(), 100);
-
-    document.getElementById('formModal').classList.add('visible');
-
-        // Watch dept name field — enable submit only when filled
-        // Small timeout ensures the modal is visible before watching
-        setTimeout(() => {
-            watchFields('formSubmitBtn', ['deptNameInput']);
-        }, 50);
-
-        setTimeout(() =>
-            document.getElementById('deptNameInput').focus(), 100);
 }
 
 function closeFormModal() {
@@ -241,9 +274,11 @@ async function handleFormSubmit() {
 /* ============================================================
    Archive Modal
    ============================================================ */
-function openArchiveModal(id, name) {
+function openArchiveModal(id) {
+    // Retrieve name from map — no raw data in HTML!
+    const dept = departmentMap.get(id);
     pendingArchiveId = id;
-    document.getElementById('archiveDeptName').textContent = name;
+    document.getElementById('archiveDeptName').textContent = dept.name;
     document.getElementById('archiveModal').classList.add('visible');
 }
 
@@ -291,9 +326,10 @@ async function confirmArchive() {
 /* ============================================================
    Restore Modal
    ============================================================ */
-function openRestoreModal(id, name) {
+function openRestoreModal(id) {
+    const dept = departmentMap.get(id);
     pendingRestoreId = id;
-    document.getElementById('restoreDeptName').textContent = name;
+    document.getElementById('restoreDeptName').textContent = dept.name;
     document.getElementById('restoreModal').classList.add('visible');
 }
 

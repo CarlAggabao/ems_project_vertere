@@ -16,6 +16,8 @@ let pendingRestoreId = null;
 let currentPage  = 0;
 const PAGE_SIZE  = 10;
 
+const employeeMap = new Map();
+
 /* ============================================================
    On Page Load
    ============================================================ */
@@ -150,6 +152,10 @@ function renderTable(employees) {
         return;
     }
 
+    // Store each employee in the map by ID
+    // This avoids embedding raw data in HTML attributes
+    employees.forEach(emp => employeeMap.set(emp.id, emp));
+
     tbody.innerHTML = employees.map(emp => `
         <tr>
             <td class="text-mono text-sm">${emp.employeeCode}</td>
@@ -170,21 +176,18 @@ function renderTable(employees) {
             </td>
             <td>
                 <div class="flex gap-sm">
+                    <!-- Pass ID only — no raw data in HTML! -->
                     <button class="btn btn-secondary btn-sm"
-                        onclick='openFormModal(${JSON.stringify(emp)})'>
+                        onclick="openFormModal(${emp.id})">
                         Edit
                     </button>
                     ${emp.status === 'ACTIVE'
                         ? `<button class="btn btn-danger btn-sm"
-                                onclick="openArchiveModal(
-                                    ${emp.id},
-                                    '${emp.firstName} ${emp.lastName}')">
+                                onclick="openArchiveModal(${emp.id})">
                                 Archive
                            </button>`
                         : `<button class="btn btn-success btn-sm"
-                                onclick="openRestoreModal(
-                                    ${emp.id},
-                                    '${emp.firstName} ${emp.lastName}')">
+                                onclick="openRestoreModal(${emp.id})">
                                 Restore
                            </button>`
                     }
@@ -270,12 +273,66 @@ function goToPage(page) {
 /* ============================================================
    Create / Edit Modal
    ============================================================ */
-function openFormModal(emp) {
+//function openFormModal(emp) {
+//    clearFormErrors();
+//    hideFormAlert();
+//
+//    if (emp) {
+//        // Edit mode — pre-fill all fields
+//        document.getElementById('formModalTitle').textContent
+//            = 'Edit Employee';
+//        document.getElementById('firstNameInput').value  = emp.firstName;
+//        document.getElementById('lastNameInput').value   = emp.lastName;
+//        document.getElementById('middleNameInput').value = emp.middleName || '';
+//        document.getElementById('dobInput').value        = emp.dateOfBirth;
+//        document.getElementById('salaryInput').value     = emp.salary;
+//        document.getElementById('deptSelect').value      = emp.department.id;
+//        document.getElementById('formSubmitBtn').textContent = 'Save Changes';
+//        currentEmpId = emp.id;
+//    } else {
+//        // Create mode — reset all fields
+//        document.getElementById('formModalTitle').textContent
+//            = 'New Employee';
+//        document.getElementById('firstNameInput').value  = '';
+//        document.getElementById('lastNameInput').value   = '';
+//        document.getElementById('middleNameInput').value = '';
+//        document.getElementById('dobInput').value        = '';
+//        document.getElementById('salaryInput').value     = '';
+//        document.getElementById('deptSelect').value      = '';
+//        document.getElementById('formSubmitBtn').textContent = 'Create';
+//        currentEmpId = null;
+//    }
+//
+//    document.getElementById('formModal').classList.add('visible');
+//    setTimeout(() =>
+//        document.getElementById('firstNameInput').focus(), 100);
+//
+//    document.getElementById('formModal').classList.add('visible');
+//
+//        // Watch all required fields
+//        // Middle name excluded — it's optional
+//        setTimeout(() => {
+//            watchFields('formSubmitBtn', [
+//                'firstNameInput',
+//                'lastNameInput',
+//                'dobInput',
+//                'salaryInput',
+//                'deptSelect'
+//            ]);
+//        }, 50);
+//
+//        setTimeout(() =>
+//            document.getElementById('firstNameInput').focus(), 100);
+//}
+
+function openFormModal(empId) {
     clearFormErrors();
     hideFormAlert();
 
-    if (emp) {
-        // Edit mode — pre-fill all fields
+    if (empId) {
+        // Retrieve employee from map using ID
+        const emp = employeeMap.get(empId);
+
         document.getElementById('formModalTitle').textContent
             = 'Edit Employee';
         document.getElementById('firstNameInput').value  = emp.firstName;
@@ -285,9 +342,9 @@ function openFormModal(emp) {
         document.getElementById('salaryInput').value     = emp.salary;
         document.getElementById('deptSelect').value      = emp.department.id;
         document.getElementById('formSubmitBtn').textContent = 'Save Changes';
-        currentEmpId = emp.id;
+        currentEmpId = empId;
     } else {
-        // Create mode — reset all fields
+        // Create mode
         document.getElementById('formModalTitle').textContent
             = 'New Employee';
         document.getElementById('firstNameInput').value  = '';
@@ -299,27 +356,25 @@ function openFormModal(emp) {
         document.getElementById('formSubmitBtn').textContent = 'Create';
         currentEmpId = null;
     }
-
-    document.getElementById('formModal').classList.add('visible');
-    setTimeout(() =>
-        document.getElementById('firstNameInput').focus(), 100);
-
-    document.getElementById('formModal').classList.add('visible');
-
-        // Watch all required fields
-        // Middle name excluded — it's optional
-        setTimeout(() => {
-            watchFields('formSubmitBtn', [
-                'firstNameInput',
-                'lastNameInput',
-                'dobInput',
-                'salaryInput',
-                'deptSelect'
-            ]);
-        }, 50);
-
         setTimeout(() =>
             document.getElementById('firstNameInput').focus(), 100);
+
+        document.getElementById('formModal').classList.add('visible');
+
+            // Watch all required fields
+            // Middle name excluded — it's optional
+            setTimeout(() => {
+                watchFields('formSubmitBtn', [
+                    'firstNameInput',
+                    'lastNameInput',
+                    'dobInput',
+                    'salaryInput',
+                    'deptSelect'
+                ]);
+            }, 50);
+
+            setTimeout(() =>
+                document.getElementById('firstNameInput').focus(), 100);
 }
 
 function closeFormModal() {
@@ -399,7 +454,7 @@ function validateForm() {
         showFieldError('salaryInput', 'salaryHint',
             'Salary is required.');
         valid = false;
-    } else if (parseFloat(salary) <= 6500) {
+    } else if (parseFloat(salary) <= 6499) {
         showFieldError('salaryInput', 'salaryHint',
             'Salary must be at least ₱6500.00.');
         valid = false;
@@ -509,9 +564,12 @@ async function handleFormSubmit() {
 /* ============================================================
    Archive Modal
    ============================================================ */
-function openArchiveModal(id, name) {
+function openArchiveModal(id) {
+    // Retrieve name from map — safe for any special characters
+    const emp = employeeMap.get(id);
     pendingArchiveId = id;
-    document.getElementById('archiveEmpName').textContent = name;
+    document.getElementById('archiveEmpName').textContent
+        = `${emp.firstName} ${emp.lastName}`;
     document.getElementById('archiveModal').classList.add('visible');
 }
 
@@ -558,9 +616,11 @@ async function confirmArchive() {
 /* ============================================================
    Restore Modal
    ============================================================ */
-function openRestoreModal(id, name) {
+function openRestoreModal(id) {
+    const emp = employeeMap.get(id);
     pendingRestoreId = id;
-    document.getElementById('restoreEmpName').textContent = name;
+    document.getElementById('restoreEmpName').textContent
+        = `${emp.firstName} ${emp.lastName}`;
     document.getElementById('restoreModal').classList.add('visible');
 }
 
