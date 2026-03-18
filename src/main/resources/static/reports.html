@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMS — Reports</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <span class="navbar-brand"><span>EMS</span> — Employee Management</span>
+    <div class="navbar-actions">
+        <span class="text-sm text-muted">Welcome, <strong id="navUsername">—</strong></span>
+        <button class="btn btn-secondary btn-sm" onclick="handleLogout()">Sign out</button>
+    </div>
+</nav>
+
+<div class="container-xl anim-fade-in">
+
+    <!-- Back Link -->
+    <div style="margin-top: 2rem;" class="mb-sm">
+        <a href="dashboard.html" class="text-sm text-muted">← Back to Dashboard</a>
+    </div>
+
+    <!-- Page Header -->
+    <div class="flex-between mb-lg">
+        <div>
+            <h1>Reports</h1>
+            <p class="subtitle">View and export employee reports.</p>
+        </div>
+        <button class="btn btn-primary" onclick="exportPDF()">
+            ⬇ Export PDF
+        </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-bar mb-lg">
+        <button class="tab-btn active" id="tabDept"
+                onclick="switchTab('dept')">
+            By Department
+        </button>
+        <button class="tab-btn" id="tabAge"
+                onclick="switchTab('age')">
+            By Age
+        </button>
+    </div>
+
+    <!-- Alert -->
+    <div class="alert" id="alert"></div>
+
+    <!-- ============================================================
+         Tab: By Department
+         ============================================================ -->
+    <div id="panelDept">
+
+        <!-- Department Filter -->
+        <div class="search-bar mb-md">
+            <select id="deptSelect" onchange="fetchByDepartment()">
+                <option value="">Select a department...</option>
+            </select>
+        </div>
+
+        <!-- Report Header shown when dept is selected -->
+        <div class="report-header" id="deptReportHeader"
+             style="display:none;">
+            <h2 id="deptReportTitle"></h2>
+            <p class="text-sm text-muted" id="deptReportMeta"></p>
+        </div>
+
+        <div class="table-wrapper" id="deptTableWrapper"
+             style="display:none;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Date of Birth</th>
+                    <th>Salary</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody id="deptTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Empty state before dept is selected -->
+        <div class="report-empty" id="deptEmptyState">
+            <p class="text-muted text-sm">
+                Select a department above to generate the report.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+         Tab: By Age
+         ============================================================ -->
+    <div id="panelAge" style="display:none;">
+
+        <!-- Sort Control -->
+        <div class="search-bar mb-md">
+            <select id="sortSelect" onchange="fetchByAge()">
+                <option value="asc">Oldest First</option>
+                <option value="desc">Youngest First</option>
+            </select>
+        </div>
+
+        <!-- Report Header -->
+        <div class="report-header">
+            <h2>Employee Age Report</h2>
+            <p class="text-sm text-muted" id="ageReportMeta"></p>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Date of Birth</th>
+                    <th>Age</th>
+                    <th>Salary</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody id="ageTableBody">
+                <tr>
+                    <td colspan="7" class="text-center text-muted"
+                        style="padding: 2rem;">
+                        Loading...
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/reports.js"></script>
+</body>
+</html>

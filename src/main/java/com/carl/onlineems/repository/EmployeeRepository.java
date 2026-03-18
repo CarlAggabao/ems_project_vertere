@@ -21,6 +21,10 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     // Fetch employees by department and status (for reports)
     Page<Employee> findByDepartmentIdAndStatus(Long departmentId, EmployeeStatus status, Pageable pageable);
 
+    // Version 2 — Full list (for reports)
+    List<Employee> findByDepartmentIdAndStatus(
+            Long departmentId, EmployeeStatus status);
+
     // Combined search: keyword, department, status (all optional)
     @Query("SELECT e FROM Employee e WHERE " +
             "(:status IS NULL OR e.status = :status) AND " +
@@ -45,6 +49,10 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     // Ordered by age — kept as List since it's a report (full data needed)
     @Query("SELECT e FROM Employee e WHERE e.status = :status ORDER BY e.dateOfBirth ASC")
     List<Employee> findAllByStatusOrderByAge(@Param("status") EmployeeStatus status);
+
+    // Add DESC (youngest first)
+    @Query("SELECT e FROM Employee e WHERE e.status = :status ORDER BY e.dateOfBirth DESC")
+    List<Employee> findAllByStatusOrderByAgeDesc(@Param("status") EmployeeStatus status);
 
     // Count active employees in a department
     boolean existsByDepartmentIdAndStatus(Long departmentId, EmployeeStatus status);

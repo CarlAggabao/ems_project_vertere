@@ -826,3 +826,131 @@ tbody tr:hover { background: #fafaf8; }
         grid-template-columns: 1fr;
     }
 }
+
+/* ============================================================
+   Reports — Tab Bar
+   ============================================================ */
+.tab-bar {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+}
+
+.tab-btn {
+    padding: 0.6rem 1.25rem;
+    border: none;
+    background: none;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.tab-btn:hover { color: var(--text-primary); }
+
+.tab-btn.active {
+    color: var(--text-primary);
+    border-bottom-color: var(--accent);
+}
+
+/* ============================================================
+   Reports — Report Header
+   ============================================================ */
+.report-header {
+    margin-bottom: 1rem;
+}
+
+.report-header h2 { margin-bottom: 0.25rem; }
+
+/* ============================================================
+   Reports — Empty State
+   ============================================================ */
+.report-empty {
+    padding: 3rem 2rem;
+    text-align: center;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+}
+
+/* ============================================================
+   Print Styles — @media print
+   Controls how the page looks when printed / saved as PDF
+   ============================================================ */
+@media print {
+
+    /* Hide everything that shouldn't appear in the PDF */
+    .navbar,
+    .tab-bar,
+    .search-bar,
+    .btn,
+    .alert,
+    .report-empty,
+    a[href] {
+        display: none !important;
+    }
+
+    /* Hide the inactive panel */
+    #panelDept[style*="display: none"],
+    #panelAge[style*="display: none"] {
+        display: none !important;
+    }
+
+    /* Show the active panel clearly */
+    #panelDept,
+    #panelAge {
+        display: block !important;
+    }
+
+    /* Full width layout for print */
+    body { background: white; }
+
+    .container-xl {
+        padding: 0;
+        max-width: 100%;
+    }
+
+    /* Add a print header with report title */
+    .report-header {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #000;
+    }
+
+    /* Clean table for print */
+    .table-wrapper {
+        border: none;
+        box-shadow: none;
+    }
+
+    table { font-size: 0.8rem; }
+
+    th {
+        background: #f0f0f0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* Avoid page breaks inside table rows */
+    tr { page-break-inside: avoid; }
+
+    /* Add page number at bottom */
+    @page {
+        margin: 1.5cm;
+        @bottom-right {
+            content: "Page " counter(page) " of " counter(pages);
+        }
+    }
+}
+
+/* Reports — wider department dropdown */
+#deptSelect {
+    min-width: 250px;
+    width: 100%;
+    max-width: 400px;
+}
