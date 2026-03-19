@@ -9,7 +9,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DepartmentRequestDTO {
-    @NotBlank(message = "Department name is required")
-    @Size(min = 2, max = 100, message = "Department name must be between 2 and 100 characters")
+    @NotBlank(message = "{error.validation.departmentname.required}")
+    @Size(min = 3, max = 30,
+            message = "{error.validation.departmentname.size}")
     private String name;
 }

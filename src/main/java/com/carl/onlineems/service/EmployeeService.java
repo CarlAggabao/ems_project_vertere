@@ -23,10 +23,12 @@ import java.util.List;
 public class EmployeeService {
     private final EmployeeRepository employeeRepository;
     private final DepartmentRepository departmentRepository;
+    private final MessageService messageService;
 
-    public EmployeeService(EmployeeRepository employeeRepository, DepartmentRepository departmentRepository) {
+    public EmployeeService(EmployeeRepository employeeRepository, DepartmentRepository departmentRepository, MessageService messageService) {
         this.employeeRepository = employeeRepository;
         this.departmentRepository = departmentRepository;
+        this.messageService = messageService;
     }
 
     public Page<EmployeeResponseDTO> getAllEmployees(String keyword, Long deptId, EmployeeStatus status, int page, int size){
@@ -41,23 +43,26 @@ public class EmployeeService {
     public EmployeeResponseDTO getEmployeeById(Long id){
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Employee not found with id: " + id));
+                        messageService.get("error.employee.notfound", id)));
 
         return getEmployeeResponseDTO(employee);
     }
 
     public EmployeeResponseDTO createEmployee(EmployeeRequestDTO request){
         Department department = departmentRepository.findById(request.getDepartmentId())
-                .orElseThrow(() -> new RuntimeException("Department not found"));
+                .orElseThrow(() -> new RuntimeException(
+                        messageService.get("error.department.notfound",
+                                request.getDepartmentId())));
 
         if (department.getStatus() == DepartmentStatus.INACTIVE) {
             throw new RuntimeException(
-                    "Cannot assign employee to an inactive department.");
+                    messageService.get("error.employee.inactive.department"));
         }
 
         // Validate minimum age of 18
         if (Period.between(request.getDateOfBirth(), LocalDate.now()).getYears() < 18) {
-            throw new RuntimeException("Employee must be at least 18 years old.");
+            throw new RuntimeException(
+                    messageService.get("error.employee.underage"));
         }
 
         Employee employee = new Employee();
@@ -77,20 +82,22 @@ public class EmployeeService {
     public EmployeeResponseDTO updateEmployee(Long id, EmployeeRequestDTO request){
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Employee not found with id: " + id));
+                        messageService.get("error.employee.notfound", id)));
 
         Department department = departmentRepository.findById(request.getDepartmentId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Department not found with id: " + request.getDepartmentId()));
+                        messageService.get("error.department.notfound",
+                                request.getDepartmentId())));
 
         if (department.getStatus() == DepartmentStatus.INACTIVE) {
             throw new RuntimeException(
-                    "Cannot assign employee to an inactive department.");
+                    messageService.get("error.employee.inactive.department"));
         }
 
         // Validate minimum age of 18
         if (Period.between(request.getDateOfBirth(), LocalDate.now()).getYears() < 18) {
-            throw new RuntimeException("Employee must be at least 18 years old.");
+            throw new RuntimeException(
+                    messageService.get("error.employee.underage"));
         }
 
         employee.setFirstName(request.getFirstName());
@@ -107,11 +114,12 @@ public class EmployeeService {
     public EmployeeResponseDTO archiveEmployee(Long id){
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Employee not found with id: " + id));
+                        messageService.get("error.employee.notfound", id)));
 
         // Validate BEFORE modifying
         if (employee.getStatus() == EmployeeStatus.INACTIVE) {
-            throw new RuntimeException("Employee is already inactive.");
+            throw new RuntimeException(
+                    messageService.get("error.employee.already.inactive"));
         }
 
         employee.setStatus(EmployeeStatus.INACTIVE);
@@ -122,20 +130,19 @@ public class EmployeeService {
     public EmployeeResponseDTO restoreEmployee(Long id){
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Employee not found with id: " + id));
+                        messageService.get("error.employee.notfound", id)));
 
         // Validate BEFORE modifying
         if (employee.getStatus() == EmployeeStatus.ACTIVE) {
-            throw new RuntimeException("Employee is already active.");
+            throw new RuntimeException(
+                    messageService.get("error.employee.already.active"));
         }
 
         // Check if their department is still active
         // before allowing restore
         if (employee.getDepartment().getStatus() == DepartmentStatus.INACTIVE) {
             throw new RuntimeException(
-                    "Cannot restore employee. Department '"
-                            + employee.getDepartment().getName()
-                            + "' is inactive. Please activate the department first.");
+                    messageService.get("error.department.inactive"));
         }
 
         employee.setStatus(EmployeeStatus.ACTIVE);

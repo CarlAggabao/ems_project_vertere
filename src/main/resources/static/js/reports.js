@@ -83,10 +83,15 @@ function switchTab(tab) {
    ============================================================ */
 async function loadDepartments() {
     try {
+//        const response = await fetch(
+//            `${BASE_URL}/api/departments?status=ACTIVE`, {
+//            headers: authHeaders()
+//        });
+
         const response = await fetch(
-            `${BASE_URL}/api/departments?status=ACTIVE`, {
-            headers: authHeaders()
-        });
+                `${API.departments}?status=ACTIVE`, { // ← updated
+                headers: authHeaders()
+            });
 
         if (handle403(response)) return;
 
@@ -123,10 +128,15 @@ async function fetchByDepartment() {
     }
 
     try {
+//        const response = await fetch(
+//            `${BASE_URL}/api/reports/employees-by-department?deptId=${deptId}`,
+//            { headers: authHeaders() }
+//        );
+
         const response = await fetch(
-            `${BASE_URL}/api/reports/employees-by-department?deptId=${deptId}`,
-            { headers: authHeaders() }
-        );
+                `${API.reportByDept}?deptId=${deptId}`, { // ← updated
+                headers: authHeaders()
+            });
 
         if (handle403(response)) return;
 
@@ -198,10 +208,15 @@ async function fetchByAge() {
     const sort = document.getElementById('sortSelect').value;
 
     try {
+//        const response = await fetch(
+//            `${BASE_URL}/api/reports/employees-by-age?sort=${sort}`, {
+//            headers: authHeaders()
+//        });
+
         const response = await fetch(
-            `${BASE_URL}/api/reports/employees-by-age?sort=${sort}`, {
-            headers: authHeaders()
-        });
+                `${API.reportByAge}?sort=${sort}`, { // ← updated
+                headers: authHeaders()
+            });
 
         if (handle403(response)) return;
 

@@ -14,7 +14,6 @@ let pendingRestoreId = null;
 
 // Pagination state — tracks current page
 let currentPage  = 0;
-const PAGE_SIZE  = 10;
 
 const employeeMap = new Map();
 
@@ -38,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const debouncedFetch = debounce(() => {
         currentPage = 0; // reset to page 1 on new search
         fetchEmployees();
-    }, 300);
+    }, CONFIG.DEBOUNCE_DELAY);
 
     document.getElementById('searchInput')
         .addEventListener('input', debouncedFetch);
@@ -65,10 +64,15 @@ async function loadDepartments() {
     try {
         // Fetch ACTIVE departments only for the filter and form
         // No point showing inactive depts in these dropdowns
+//        const response = await fetch(
+//            `${BASE_URL}/api/departments?status=ACTIVE`, {
+//            headers: authHeaders()
+//        });
+
         const response = await fetch(
-            `${BASE_URL}/api/departments?status=ACTIVE`, {
-            headers: authHeaders()
-        });
+                `${API.departments}?status=ACTIVE`, { // ← updated
+                headers: authHeaders()
+            });
 
         if (handle403(response)) return;
 
@@ -111,14 +115,19 @@ async function fetchEmployees() {
         deptId,
         status,
         page: currentPage,
-        size: PAGE_SIZE
+        size: CONFIG.PAGE_SIZE
     });
 
     try {
+//        const response = await fetch(
+//            `${BASE_URL}/api/employees${query}`, {
+//            headers: authHeaders()
+//        });
+
         const response = await fetch(
-            `${BASE_URL}/api/employees${query}`, {
-            headers: authHeaders()
-        });
+                `${API.employees}${query}`, { // ← updated
+                headers: authHeaders()
+            });
 
         if (handle403(response)) return;
 
@@ -215,8 +224,8 @@ function renderPagination(pageData) {
     pagination.style.display = 'flex';
 
     // Info text e.g. "Showing 1-10 of 45 employees"
-    const start = currentPage * PAGE_SIZE + 1;
-    const end   = Math.min(start + PAGE_SIZE - 1, pageData.totalElements);
+    const start = currentPage * CONFIG.PAGE_SIZE + 1;
+    const end   = Math.min(start + CONFIG.PAGE_SIZE - 1, pageData.totalElements);
     info.textContent =
         `Showing ${start}–${end} of ${pageData.totalElements} employees`;
 
@@ -454,11 +463,11 @@ function validateForm() {
         showFieldError('salaryInput', 'salaryHint',
             'Salary is required.');
         valid = false;
-    } else if (parseFloat(salary) <= 6499) {
+    } else if (parseFloat(salary) < CONFIG.MIN_SALARY) {
         showFieldError('salaryInput', 'salaryHint',
             'Salary must be at least ₱6500.00.');
         valid = false;
-    } else if (parseFloat(salary) > 9999999.99) {
+    } else if (parseFloat(salary) > CONFIG.MAX_SALARY) {
         showFieldError('salaryInput', 'salaryHint',
             'Salary cannot exceed ₱9,999,999.99.');
         valid = false;
@@ -524,9 +533,13 @@ async function handleFormSubmit() {
 
     try {
         const isEdit = currentEmpId !== null;
-        const url    = isEdit
-            ? `${BASE_URL}/api/employees/${currentEmpId}`
-            : `${BASE_URL}/api/employees`;
+//        const url    = isEdit
+//            ? `${BASE_URL}/api/employees/${currentEmpId}`
+//            : `${BASE_URL}/api/employees`;
+
+        const url = isEdit
+                ? `${API.employees}/${currentEmpId}` // ← updated
+                : API.employees;
         const method = isEdit ? 'PUT' : 'POST';
 
         const response = await fetch(url, {
@@ -586,11 +599,17 @@ async function confirmArchive() {
     btn.innerHTML = '<span class="spinner"></span>Archiving...';
 
     try {
+//        const response = await fetch(
+//            `${BASE_URL}/api/employees/${pendingArchiveId}/archive`, {
+//            method: 'PUT',
+//            headers: authHeaders()
+//        });
+
         const response = await fetch(
-            `${BASE_URL}/api/employees/${pendingArchiveId}/archive`, {
-            method: 'PUT',
-            headers: authHeaders()
-        });
+                `${API.employees}/${pendingArchiveId}/archive`, { // ← updated
+                method: 'PUT',
+                headers: authHeaders()
+            });
 
         if (handle403(response)) return;
 
@@ -637,11 +656,17 @@ async function confirmRestore() {
     btn.innerHTML = '<span class="spinner"></span>Restoring...';
 
     try {
+//        const response = await fetch(
+//            `${BASE_URL}/api/employees/${pendingRestoreId}/restore`, {
+//            method: 'PUT',
+//            headers: authHeaders()
+//        });
+
         const response = await fetch(
-            `${BASE_URL}/api/employees/${pendingRestoreId}/restore`, {
-            method: 'PUT',
-            headers: authHeaders()
-        });
+                `${API.employees}/${pendingRestoreId}/restore`, { // ← updated
+                method: 'PUT',
+                headers: authHeaders()
+            });
 
         if (handle403(response)) return;
 
@@ -671,7 +696,7 @@ function showPageAlert(message, type) {
     const alert = document.getElementById('alert');
     alert.textContent = message;
     alert.className = `alert alert-${type}`;
-    setTimeout(() => { alert.className = 'alert'; }, 4000);
+    setTimeout(() => { alert.className = 'alert'; }, CONFIG.ALERT_TIMEOUT);
 }
 
 function showFormAlert(message, type) {
@@ -718,7 +743,7 @@ function setMaxDobDate() {
     const today = new Date();
 
     // Subtract 18 years
-    today.setFullYear(today.getFullYear() - 18);
+    today.setFullYear(today.getFullYear() - CONFIG.MIN_AGE);
 
     // Format as YYYY-MM-DD (required by date input)
     const maxDate = today.toISOString().split('T')[0];

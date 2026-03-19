@@ -159,3 +159,33 @@ function watchFields(btnId, fieldIds, extraCheck = null) {
     // Run once on setup to set initial state
     evaluate();
 }
+
+/**
+ * Parse JWT token payload
+ * JWT = header.payload.signature
+ * Payload is Base64 encoded — readable without secret key
+ * This is safe — we're only READING public claims, not verifying
+ *
+ * @param {string} token
+ * @returns {Object} decoded payload
+ */
+function parseToken(token) {
+    try {
+        // Split token by '.' → take middle part → Base64 decode
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        return payload;
+    } catch (error) {
+        console.error('Failed to parse token:', error);
+        return null;
+    }
+}
+
+/** Get stored role from localStorage */
+function getRole() {
+    return localStorage.getItem('role');
+}
+
+/** Check if current user is admin */
+function isAdmin() {
+    return getRole() === 'ROLE_ADMIN';
+}

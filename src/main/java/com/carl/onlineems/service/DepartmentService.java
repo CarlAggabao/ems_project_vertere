@@ -5,6 +5,7 @@ import com.carl.onlineems.dto.response.DepartmentResponseDTO;
 import com.carl.onlineems.entity.Department;
 import com.carl.onlineems.enums.DepartmentStatus;
 import com.carl.onlineems.enums.EmployeeStatus;
+import com.carl.onlineems.exception.custom.ResourceNotFoundException;
 import com.carl.onlineems.repository.DepartmentRepository;
 import com.carl.onlineems.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
@@ -16,10 +17,12 @@ import java.util.stream.Collectors;
 public class DepartmentService {
     private final DepartmentRepository departmentRepository;
     private final EmployeeRepository employeeRepository;
+    private final MessageService messageService;
 
-    public DepartmentService(DepartmentRepository departmentRepository, EmployeeRepository employeeRepository) {
+    public DepartmentService(DepartmentRepository departmentRepository, EmployeeRepository employeeRepository, MessageService messageService) {
         this.departmentRepository = departmentRepository;
         this.employeeRepository = employeeRepository;
+        this.messageService = messageService;
     }
 
     // Replace getAllDepartments() with this
@@ -44,8 +47,8 @@ public class DepartmentService {
     public DepartmentResponseDTO createDepartment(DepartmentRequestDTO request){
         if(departmentRepository.findByName(request.getName()).isPresent()){
             throw new RuntimeException(
-                    "Department : " + request.getName() + " already exists."
-            );
+                    messageService.get("error.department.duplicate",
+                            request.getName()));
         }
 
         Department department = new Department();
@@ -64,14 +67,15 @@ public class DepartmentService {
         // Find existing or throw
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException(
-                        "Department not found with id: " + id));
+                        messageService.get("error.department.notfound", id)));
 
         // Check name conflict only against OTHER departments
         departmentRepository.findByName(request.getName())
                 .ifPresent(existing -> {
                     if (!existing.getId().equals(id)) {
                         throw new RuntimeException(
-                                "Department: " + request.getName() + " already exists.");
+                                messageService.get("error.department.duplicate",
+                                        request.getName()));
                     }
                 });
 
@@ -88,18 +92,25 @@ public class DepartmentService {
     }
 
     public DepartmentResponseDTO archiveDepartment(Long id) {
-        Department department = departmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Department not found with id: " + id));
+//        Department department = departmentRepository.findById(id)
+//                .orElseThrow(() -> new RuntimeException(
+//                        "Department not found with id: " + id));
 
+        Department department = departmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        messageService.get("error.department.notfound", id)));
+
+        if (department.getStatus() == DepartmentStatus.INACTIVE) {
+            throw new RuntimeException(
+                    messageService.get("error.department.already.inactive"));
+        }
         // Prevent archiving if department still has active employees
         boolean hasActiveEmployees = employeeRepository
                 .existsByDepartmentIdAndStatus(id, EmployeeStatus.ACTIVE);
 
         if (hasActiveEmployees) {
             throw new RuntimeException(
-                    "Cannot archive department with active employees. " +
-                            "Please reassign or deactivate employees first.");
+                    messageService.get("error.department.has.employees"));
         }
 
         department.setStatus(DepartmentStatus.INACTIVE);
@@ -108,9 +119,18 @@ public class DepartmentService {
     }
 
     public DepartmentResponseDTO restoreDepartment(Long id) {
+//        Department department = departmentRepository.findById(id)
+//                .orElseThrow(() -> new RuntimeException(
+//                        "Department not found with id: " + id));
+
         Department department = departmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Department not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        messageService.get("error.department.notfound", id)));
+
+        if (department.getStatus() == DepartmentStatus.ACTIVE) {
+            throw new RuntimeException(
+                    messageService.get("error.department.already.active"));
+        }
 
         department.setStatus(DepartmentStatus.ACTIVE);
         Department restoredDepartment = departmentRepository.save(department); // ← capture it

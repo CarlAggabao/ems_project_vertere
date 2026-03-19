@@ -25,9 +25,10 @@ public class JwtUtil {
     }
 
     // Generate token from username
-    public String generateToken(String username) {
+    public String generateToken(String username, String role) {
         return Jwts.builder()
                 .subject(username)
+                .claim("role", role)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(getSigningKey())
@@ -37,6 +38,11 @@ public class JwtUtil {
     // Extract username from token
     public String extractUsername(String token) {
         return extractClaims(token).getSubject();
+    }
+
+    // Extract role from token claims
+    public String extractRole(String token) {
+        return extractClaims(token).get("role", String.class);
     }
 
     // Validate token against username

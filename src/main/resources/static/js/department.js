@@ -24,12 +24,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // Display logged in username
     displayNavUsername();
 
+    // Hide new department button for non-admins
+    if (!isAdmin()) {
+        const newDeptBtn = document.getElementById('newDeptBtn');
+        if (newDeptBtn) newDeptBtn.style.display = 'none';
+    }
+
     // Initial fetch — load all departments
     fetchDepartments();
 
     // Wire up search input with debounce
     // User must stop typing for 300ms before API is called
-    const debouncedFetch = debounce(() => fetchDepartments(), 300);
+    const debouncedFetch = debounce(() => fetchDepartments(), CONFIG.DEBOUNCE_DELAY);
     document.getElementById('searchInput')
         .addEventListener('input', debouncedFetch);
 
@@ -51,10 +57,15 @@ async function fetchDepartments() {
     const query = buildQuery({ name: keyword, status });
 
     try {
+//        const response = await fetch(
+//            `${BASE_URL}/api/departments${query}`, {
+//            headers: authHeaders()
+//        });
+
         const response = await fetch(
-            `${BASE_URL}/api/departments${query}`, {
-            headers: authHeaders()
-        });
+                `${API.departments}${query}`, { // ← was BASE_URL + '/api/departments'
+                headers: authHeaders()
+            });
 
         // Handle token expiry
         if (handle403(response)) return;
@@ -103,21 +114,22 @@ function renderTable(departments) {
             </td>
             <td>
                 <div class="flex gap-sm">
-                    <!-- Pass ID only — safe for any department name -->
-                    <button class="btn btn-secondary btn-sm"
-                        onclick="openFormModal(${dept.id})">
-                        Edit
-                    </button>
-                    ${dept.status === 'ACTIVE'
-                        ? `<button class="btn btn-danger btn-sm"
-                                onclick="openArchiveModal(${dept.id})">
-                                Archive
-                           </button>`
-                        : `<button class="btn btn-success btn-sm"
-                                onclick="openRestoreModal(${dept.id})">
-                                Restore
-                           </button>`
-                    }
+                    ${isAdmin() ? `
+                        <button class="btn btn-secondary btn-sm"
+                            onclick="openFormModal(${dept.id})">
+                            Edit
+                        </button>
+                        ${dept.status === 'ACTIVE'
+                            ? `<button class="btn btn-danger btn-sm"
+                                    onclick="openArchiveModal(${dept.id})">
+                                    Archive
+                               </button>`
+                            : `<button class="btn btn-success btn-sm"
+                                    onclick="openRestoreModal(${dept.id})">
+                                    Restore
+                               </button>`
+                        }
+                    ` : `<span class="text-muted text-sm">View only</span>`}
                 </div>
             </td>
         </tr>
@@ -232,9 +244,13 @@ async function handleFormSubmit() {
         // currentDeptId = null → POST (create)
         // currentDeptId = number → PUT (update)
         const isEdit = currentDeptId !== null;
+//        const url = isEdit
+//            ? `${BASE_URL}/api/departments/${currentDeptId}`
+//            : `${BASE_URL}/api/departments`;
+
         const url = isEdit
-            ? `${BASE_URL}/api/departments/${currentDeptId}`
-            : `${BASE_URL}/api/departments`;
+                ? `${API.departments}/${currentDeptId}` // ← was BASE_URL + '/api/departments/' + id
+                : API.departments;
         const method = isEdit ? 'PUT' : 'POST';
 
         const response = await fetch(url, {
@@ -295,11 +311,17 @@ async function confirmArchive() {
     btn.innerHTML = '<span class="spinner"></span>Archiving...';
 
     try {
+//        const response = await fetch(
+//            `${BASE_URL}/api/departments/${pendingArchiveId}/archive`, {
+//            method: 'PUT',
+//            headers: authHeaders()
+//        });
+
         const response = await fetch(
-            `${BASE_URL}/api/departments/${pendingArchiveId}/archive`, {
-            method: 'PUT',
-            headers: authHeaders()
-        });
+                `${API.departments}/${pendingArchiveId}/archive`, { // ← updated
+                method: 'PUT',
+                headers: authHeaders()
+            });
 
         if (handle403(response)) return;
 
@@ -346,11 +368,17 @@ async function confirmRestore() {
     btn.innerHTML = '<span class="spinner"></span>Restoring...';
 
     try {
+//        const response = await fetch(
+//            `${BASE_URL}/api/departments/${pendingRestoreId}/restore`, {
+//            method: 'PUT',
+//            headers: authHeaders()
+//        });
+
         const response = await fetch(
-            `${BASE_URL}/api/departments/${pendingRestoreId}/restore`, {
-            method: 'PUT',
-            headers: authHeaders()
-        });
+                `${API.departments}/${pendingRestoreId}/restore`, { // ← updated
+                method: 'PUT',
+                headers: authHeaders()
+            });
 
         if (handle403(response)) return;
 
@@ -387,7 +415,7 @@ function showPageAlert(message, type) {
     // Auto-hide after 4 seconds
     setTimeout(() => {
         alert.className = 'alert';
-    }, 4000);
+    }, CONFIG.ALERT_TIMEOUT);
 }
 
 /** Show alert inside the form modal */

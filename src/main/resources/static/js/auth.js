@@ -1,12 +1,4 @@
 /* ============================================================
-   EMS — Auth JavaScript
-   auth.js
-   Handles: Login & Register using Fetch API
-   ============================================================ */
-
-const BASE_URL = 'http://localhost:8081';
-
-/* ============================================================
    Utility Functions
    ============================================================ */
 
@@ -104,6 +96,7 @@ function saveSession(token, username) {
 function clearSession() {
     localStorage.removeItem('token');
     localStorage.removeItem('username');
+    localStorage.removeItem('role');
 }
 
 /** Get stored token */
@@ -175,16 +168,32 @@ async function handleLogin() {
     setLoading('loginBtn', true, 'Signing in...');
 
     try {
-        const response = await fetch(`${BASE_URL}/api/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, password })
-        });
+//        const response = await fetch(`${BASE_URL}/api/auth/login`, {
+//            method: 'POST',
+//            headers: { 'Content-Type': 'application/json' },
+//            body: JSON.stringify({ username, password })
+//        });
+
+        const response = await fetch(API.login, { // ← was BASE_URL + '/api/auth/login'
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
 
         const data = await response.json();
 
         if (response.ok) {
-            saveSession(data.token, username);
+            // Decode token to extract role and username
+            const payload = parseToken(data.token);
+
+            // Store token
+            localStorage.setItem('token', data.token);
+
+            // Extract username from 'sub' claim
+            localStorage.setItem('username', payload.sub);
+
+            // Extract role from 'role' claim
+            localStorage.setItem('role', payload.role);
             showAlert('Login successful! Redirecting...', 'success');
             setTimeout(() => {
                 window.location.href = 'dashboard.html';
@@ -249,11 +258,17 @@ async function handleRegister() {
     setLoading('registerBtn', true, 'Creating account...');
 
     try {
-        const response = await fetch(`${BASE_URL}/api/auth/register`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, password })
-        });
+//        const response = await fetch(`${BASE_URL}/api/auth/register`, {
+//            method: 'POST',
+//            headers: { 'Content-Type': 'application/json' },
+//            body: JSON.stringify({ username, password })
+//        });
+
+        const response = await fetch(API.register, { // ← was BASE_URL + '/api/auth/register'
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
 
         const data = await response.json();
 

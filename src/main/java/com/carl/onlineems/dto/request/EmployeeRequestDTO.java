@@ -12,26 +12,30 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EmployeeRequestDTO {
-    @NotBlank(message = "First name is required")
-    @Size(min = 2, max = 50, message = "First name must be between 2 and 50 characters")
+    @NotBlank(message = "{error.validation.firstname.required}")
+    @Size(min = 2, max = 50,
+            message = "{error.validation.firstname.size}")
     private String firstName;
 
-    @NotBlank(message = "Last Name is required")
-    @Size(min = 2, max = 50, message = "Last Name must be between 2 and 50 characters")
+    @NotBlank(message = "{error.validation.lastname.required}")
+    @Size(min = 2, max = 50,
+            message = "{error.validation.lastname.size}")
     private String lastName;
 
-    @Size(max = 50, message = "Middle name cannot exceed 50 characters")
+    @Size(min = 2, max = 50,
+            message = "{error.validation.middlename.size}")
     private String middleName;
 
-    @NotNull(message = "Date of birth is required")
-    @Past(message = "Date of birth must be in the past")
+    @NotNull(message = "{error.validation.dob.required}")
+    @Past(message = "{error.validation.dob.past}")
     private LocalDate dateOfBirth;
 
-    @NotNull(message = "Department is required")
+    @NotNull(message = "{error.validation.department.required}")
     private Long departmentId;
 
-    @NotNull(message = "Salary is required")
-    @Positive(message = "Salary must be a positive number")
-    @DecimalMax(value = "9999999.99", message = "Salary cannot exceed 9,999,999.99")
+    @NotNull(message = "{error.validation.salary.required}")
+    @Positive(message = "{error.validation.salary.positive}")
+    @DecimalMax(value = "9999999.99",
+            message = "{error.validation.salary.max}")
     private BigDecimal salary;
 }

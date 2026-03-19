@@ -9,11 +9,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserRequestDTO {
-    @NotBlank(message = "Username is required")
-    @Size(min = 3, max = 30, message = "Username must be between 3 and 30 characters")
+    @NotBlank(message = "{error.validation.username.required}")
+    @Size(min = 3, max = 30,
+            message = "{error.validation.username.size}")
     private String username;
 
-    @NotBlank(message = "Password is required")
-    @Size(min = 6, message = "Password must be at least 6 characters")
+    @NotBlank(message = "{error.validation.password.required}")
+    @Size(min = 6,
+            message = "{error.validation.password.size}")
     private String password;
 }

@@ -22,7 +22,7 @@ public class EmployeeController {
                                                      @RequestParam(required = false) Long deptId,
                                                      @RequestParam(required = false)EmployeeStatus status,
                                                      @RequestParam(defaultValue = "0") int page,
-                                                     @RequestParam(defaultValue = "10") int size){
+                                                     @RequestParam(defaultValue = "5") int size){
         return employeeService.getAllEmployees(keyword, deptId, status, page, size);
     }
 

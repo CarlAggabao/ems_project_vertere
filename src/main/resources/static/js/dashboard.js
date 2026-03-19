@@ -30,19 +30,24 @@ document.addEventListener('DOMContentLoaded', () => {
    ============================================================ */
 async function fetchStats() {
     try {
-        const response = await fetch(`${BASE_URL}/api/dashboard/stats`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                // Attach JWT token from localStorage for authentication
-                'Authorization': `Bearer ${getToken()}`
-            }
-        });
+//        const response = await fetch(`${BASE_URL}/api/dashboard/stats`, {
+//            method: 'GET',
+//            headers: {
+//                'Content-Type': 'application/json',
+//                // Attach JWT token from localStorage for authentication
+//                'Authorization': `Bearer ${getToken()}`
+//            }
+//        });
+
+        const response = await fetch(API.stats, { // ← was BASE_URL + '/api/dashboard/stats'
+                method: 'GET',
+                headers: authHeaders()
+            });
 
         // If token expired or invalid — redirect to login
         if (response.status === 403) {
             clearSession();
-            window.location.href = 'login.html';
+            window.location.href = 'index.html';
             return;
         }
 
