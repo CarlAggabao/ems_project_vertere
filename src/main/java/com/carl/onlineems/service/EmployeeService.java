@@ -50,7 +50,7 @@ public class EmployeeService {
 
     public EmployeeResponseDTO createEmployee(EmployeeRequestDTO request){
         Department department = departmentRepository.findById(request.getDepartmentId())
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         messageService.get("error.department.notfound",
                                 request.getDepartmentId())));
 

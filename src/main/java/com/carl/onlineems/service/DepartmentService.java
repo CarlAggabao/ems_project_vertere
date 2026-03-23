@@ -66,7 +66,7 @@ public class DepartmentService {
     public DepartmentResponseDTO updateDepartment(Long id, DepartmentRequestDTO request) {
         // Find existing or throw
         Department department = departmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         messageService.get("error.department.notfound", id)));
 
         // Check name conflict only against OTHER departments
